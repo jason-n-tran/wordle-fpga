@@ -5,11 +5,11 @@ inout ps2_data,
 output ascii_val
 );
 wire [7:0] rx_data;
-	wire read_data;
-	reg [7:0] rx_val;
-	always @(posedge read_data) begin
-	   rx_val <= rx_data;
-	end
+wire read_data;
+reg [7:0] rx_val;
+always @(posedge read_data) begin
+   rx_val <= rx_data;
+end
 
 Ps2Interface ps2(.ps2_clk(ps2_clk), .ps2_data(ps2_data), .clk(clk), .rst(), .tx_data(), .write_data(), .rx_data(rx_data), .read_data(read_data), .busy(), .err());
 
