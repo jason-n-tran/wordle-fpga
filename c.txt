@@ -1,0 +1,8 @@
+Wrapper_tb.v
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/multdiv/
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/util/
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/memory/
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/alu/
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/latches/
+-y /home/raymond/Desktop/Duke/ECE350/processor/modules/processor/
