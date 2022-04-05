@@ -1,0 +1,13 @@
+# DESCRIPTION: Verilator output: Timestamp data for --skip-identical.  Delete at will.
+C "-I../modules/display/ -cc ../modules/display/top_square.v --exe main_square.cpp -o square -CFLAGS -I/usr/include/SDL2 -D_REENTRANT -LDFLAGS -lSDL2"
+S      1624  1121780  1648845479   462980915  1648845479   462980915 "../modules/display//simple_480p.v"
+S      1526  1121426  1648854163   911970638  1648854163   911970638 "../modules/display/top_square.v"
+S   7484256  3973081  1648838860   619514867  1581264640           0 "/usr/bin/verilator_bin"
+T      8547  1121997  1648855584   700151334  1648855584   700151334 "obj_dir/Vtop_square.cpp"
+T      2772  1121996  1648855584   696151311  1648855584   696151311 "obj_dir/Vtop_square.h"
+T      1871  1121999  1648855584   700151334  1648855584   700151334 "obj_dir/Vtop_square.mk"
+T       564  1119323  1648855584   696151311  1648855584   696151311 "obj_dir/Vtop_square__Syms.cpp"
+T       816  1121994  1648855584   696151311  1648855584   696151311 "obj_dir/Vtop_square__Syms.h"
+T       301  1122000  1648855584   700151334  1648855584   700151334 "obj_dir/Vtop_square__ver.d"
+T         0        0  1648855584   700151334  1648855584   700151334 "obj_dir/Vtop_square__verFiles.dat"
+T      1256  1121998  1648855584   700151334  1648855584   700151334 "obj_dir/Vtop_square_classes.mk"
