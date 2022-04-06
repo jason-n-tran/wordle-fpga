@@ -18,7 +18,8 @@ typedef struct Pixel {  // for SDL texture
 } Pixel;
 
 int main(int argc, char* argv[]) {
-    Verilated::traceEverOn(true);
+    bool traceOn = true;
+    Verilated::traceEverOn(traceOn);
     Verilated::commandArgs(argc, argv);
 
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -61,8 +62,10 @@ int main(int argc, char* argv[]) {
     // initialize Verilog module
     Vtop_wordle* top = new Vtop_wordle;
     VerilatedVcdC *m_trace = new VerilatedVcdC;
-    top->trace(m_trace, 5);
-    m_trace->open("waveform.vcd");
+    if(traceOn){
+        top->trace(m_trace, 5);
+        m_trace->open("waveform.vcd");
+    }
 
     // reset
     top->sim_rst = 1;
@@ -79,7 +82,7 @@ int main(int argc, char* argv[]) {
     uint64_t frame_count = 0;
 
     // main loop
-    while (1) {
+    while ((!traceOn) || (traceOn && frame_count < 10)) {
         // cycle the clock
         top->clk_pix ^= 1;
         top->eval();
@@ -114,10 +117,13 @@ int main(int argc, char* argv[]) {
             frame_count++;
         }
         sim_time++;
-        m_trace->dump(sim_time);
+        if(traceOn){
+            m_trace->dump(sim_time);
+        }
     }
-
-    m_trace->close();
+    if(traceOn){
+        m_trace->close();
+    }
 
     // calculate frame rate
     uint64_t end_ticks = SDL_GetPerformanceCounter();

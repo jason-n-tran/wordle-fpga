@@ -9,20 +9,6 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
     output      reg [7:0] sdl_b          // 8-bit blue
     );
 
-    localparam FILES_PATH = "/home/raymond/Desktop/Duke/ECE350/wordle/memfiles/";
-
-    // VGA Timing Generation for a Standard VGA Screen
-	localparam 
-		VIDEO_WIDTH = 640,  // Standard VGA Width
-		VIDEO_HEIGHT = 480; // Standard VGA Height
-    // Image Data to Map Pixel Location to Color Address
-	localparam 
-		PIXEL_COUNT = VIDEO_WIDTH*VIDEO_HEIGHT, 	             // Number of pixels on the screen
-		PIXEL_ADDRESS_WIDTH = $clog2(PIXEL_COUNT),           // Use built in log2 command
-		BITS_PER_COLOR = 12, 	  								 // Nexys A7 uses 12 bits/color
-		PALETTE_COLOR_COUNT = 256, 								 // Number of Colors available
-		PALETTE_ADDRESS_WIDTH = $clog2(PALETTE_COLOR_COUNT)+1; // Use built in log2 Command
-
     // display sync signals and coordinates
     wire [CORDW-1:0] sx, sy;
     wire de;
@@ -36,17 +22,27 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
         .de
     );
 
-    wire board_pix;
+    wire board_pix, word_out1, word_out2, word_out3, word_out4, word_out5, word_out6;
 
     board board(.clk(clk_pix), .sx(sx), .sy(sy), .pix(board_pix));
+    // letter letter1(.clk(clk_pix), .sx(sx), .sy(sy), .pix(letter_pix), .spr_x(10'd140), .spr_y(10'd16), .char(5'd0));
+
+    word word1(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd0), .pix(word_out1) );
+    word word2(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 7'd0} ), .guess(3'd1), .pix(word_out2) );
+    word word3(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 7'd0} ), .guess(3'd2), .pix(word_out3) );
+    word word4(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd3), .pix(word_out4) );
+    word word5(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd4), .pix(word_out5) );
+    word word6(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd4), .pix(word_out6) );
+
+    wire words = word_out1 || word_out2 || word_out3 || word_out4 || word_out5 || word_out6;
 
 
     reg [3:0] paint_r, paint_g, paint_b;
 
     always @* begin
-        paint_r = (board_pix) ? 4'h0 : 4'hF;
-        paint_g = (board_pix) ? 4'h0 : 4'hF;
-        paint_b = (board_pix) ? 4'h0 : 4'hF;
+        paint_r = (words || board_pix) ? 4'h0 : 4'hF;
+        paint_g = (words || board_pix) ? 4'h0 : 4'hF;
+        paint_b = (words || board_pix) ? 4'h0 : 4'hF;
     end
 
     // SDL output (8 bits per colour channel)
