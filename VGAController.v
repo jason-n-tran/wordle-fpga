@@ -12,10 +12,13 @@ module VGAController(
 	input left,
 	input right,
 	inout ps2_clk,
-	inout ps2_data);
+	inout ps2_data, 
+	//output ready_LED,
+	output LED0, output LED1, output LED2, output LED3, output LED4, output LED5, output LED6, output LED7,
+	output LED8, output LED9, output LED10, output LED11, output LED12, output LED13, output LED14, output LED15);
 	
 	// Lab Memory Files Location
-	localparam FILES_PATH = "C:/Users/rdl30/Downloads/Lab5/Lab5/";
+	localparam FILES_PATH = "C:/Users/jnt12/project_1/";
 
 	// Clock divider 100 MHz -> 25 MHz
 	wire clk25; // 25MHz clock
@@ -120,12 +123,48 @@ module VGAController(
     wire [7:0] rx_data;
 	wire read_data;
 	reg [7:0] rx_val;
+	reg terminal, terminal2;
+	/*always @(posedge read_data) begin
+	   if(rx_data[7]) begin
+	       terminal <= 1'b1;
+	   end
+	   if(terminal2) begin
+	       rx_val <= rx_data;
+	   end
+	   terminal2 <= 1'b0;
+	end
+	always @(negedge read_data) begin
+	   if(terminal) begin
+	       terminal2 <= 1'b1;
+	   end
+	   terminal <= 1'b0;
+	end*/
 	always @(posedge read_data) begin
-	   rx_val <= rx_data;
+	   if(rx_data[7] && !rx_data[2]) begin
+	       #1000
+	       rx_val <= rx_data;
+	   end
 	end
 	
-	Ps2Interface ps2(.ps2_clk(ps2_clk), .ps2_data(ps2_data), .clk(clk), .rst(), .tx_data(), .write_data(), .rx_data(rx_data), .read_data(read_data), .busy(), .err());
 	
+	Ps2Interface ps2(.ps2_clk(ps2_clk), .ps2_data(ps2_data), .clk(clk), .rst(), .tx_data(), .write_data(), .rx_data(rx_data), .read_data(read_data), .busy(), .err());
+	//assign ready_LED = (rx_val == 8'hF0);
+	assign LED0 = rx_val[0];
+	assign LED1 = rx_val[1];
+	assign LED2 = rx_val[2];
+	assign LED3 = rx_val[3];
+	assign LED4 = rx_val[4];
+	assign LED5 = rx_val[5];
+	assign LED6 = rx_val[6];
+	assign LED7 = rx_val[7];
+	assign LED8 = rx_data[0];
+	assign LED9 = rx_data[1];
+	assign LED10 = rx_data[2];
+	assign LED11 = rx_data[3];
+	assign LED12 = rx_data[4];
+	assign LED13 = rx_data[5];
+	assign LED14 = rx_data[6];
+	assign LED15 = rx_data[7];
     wire[6:0] asciiAddress;
 //    wire rx 
 	
@@ -136,7 +175,7 @@ module VGAController(
 		.MEMFILE({FILES_PATH, "ascii.mem"})) // Memory initialization
     asciiData(
         .clk(clk), 						 // Falling edge of the 100 MHz clk
-		.addr(rx_val),					 // Image data address
+		.addr({1'b0, rx_val[6:0]}),					 // Image data address
 		.dataOut(asciiAddress),				 // Color palette address
 		.wEn(1'b0)						 // We're always reading
     );
