@@ -1,0 +1,8 @@
+-y ../modules/
+-y ../modules/multdiv/
+-y ../modules/util/
+-y ../modules/memory/
+-y ../modules/alu/
+-y ../modules/latches/
+-y ../modules/processor/
+-y ../modules/display

@@ -12,7 +12,7 @@ board: board.exe
 	make -C ./obj_dir -f Vtop_$<
 
 %.mk: ../modules/display/top_%.v
-	verilator -I../modules/display/ -cc $< --exe main_$(basename $@).cpp -o $(basename $@) \
+	verilator -f dir.txt -I../modules/display/ -cc -Wno-WIDTH -Wno-PINMISSING --trace $< --exe main_$(basename $@).cpp -o $(basename $@) \
 		-CFLAGS "${SDL_CFLAGS}" -LDFLAGS "${SDL_LDFLAGS}"
 
 all: square flag_ethiopia flag_sweden colour

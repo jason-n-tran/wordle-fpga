@@ -1,11 +1,14 @@
 #include <stdio.h>
 #include <SDL.h>
 #include <verilated.h>
+#include <verilated_vcd_c.h>
 #include "Vtop_board.h"
 
 // screen dimensions
 const int H_RES = 640;
 const int V_RES = 480;
+
+vluint64_t sim_time = 0;
 
 typedef struct Pixel {  // for SDL texture
     uint8_t a;  // transparency
@@ -15,6 +18,7 @@ typedef struct Pixel {  // for SDL texture
 } Pixel;
 
 int main(int argc, char* argv[]) {
+    Verilated::traceEverOn(true);
     Verilated::commandArgs(argc, argv);
 
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -56,6 +60,9 @@ int main(int argc, char* argv[]) {
 
     // initialize Verilog module
     Vtop_board* top = new Vtop_board;
+    VerilatedVcdC *m_trace = new VerilatedVcdC;
+    top->trace(m_trace, 5);
+    m_trace->open("waveform.vcd");
 
     // reset
     top->sim_rst = 1;
@@ -74,10 +81,12 @@ int main(int argc, char* argv[]) {
     // main loop
     while (1) {
         // cycle the clock
-        top->clk_pix = 1;
+        top->clk_pix ^= 1;
         top->eval();
-        top->clk_pix = 0;
-        top->eval();
+        // top->clk_pix = 1;
+        // top->eval();
+        // top->clk_pix = 0;
+        // top->eval();
 
         // update pixel if not in blanking interval
         if (top->sdl_de) {
@@ -104,7 +113,11 @@ int main(int argc, char* argv[]) {
             SDL_RenderPresent(sdl_renderer);
             frame_count++;
         }
+        sim_time++;
+        m_trace->dump(sim_time);
     }
+
+    m_trace->close();
 
     // calculate frame rate
     uint64_t end_ticks = SDL_GetPerformanceCounter();

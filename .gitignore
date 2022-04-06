@@ -19,3 +19,5 @@ proc
 
 # verilator
 obj_dir
+
+*.vcd
