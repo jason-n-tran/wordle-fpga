@@ -2,7 +2,7 @@
 #include <SDL.h>
 #include <verilated.h>
 #include <verilated_vcd_c.h>
-#include "Vtop_board.h"
+#include "Vtop_wordle.h"
 
 // screen dimensions
 const int H_RES = 640;
@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
     }
 
     // initialize Verilog module
-    Vtop_board* top = new Vtop_board;
+    Vtop_wordle* top = new Vtop_wordle;
     VerilatedVcdC *m_trace = new VerilatedVcdC;
     top->trace(m_trace, 5);
     m_trace->open("waveform.vcd");

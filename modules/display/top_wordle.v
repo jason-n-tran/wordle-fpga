@@ -1,4 +1,4 @@
-module top_board #(parameter CORDW=10) (  // coordinate width
+module top_wordle #(parameter CORDW=10) (  // coordinate width
     input       clk_pix,             // pixel clock
     input       sim_rst,             // sim reset
     output      reg [CORDW-1:0] sdl_sx,  // horizontal SDL position
