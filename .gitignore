@@ -16,3 +16,6 @@ Test\ Files/Output\ Files/
 
 # compiled processor
 proc
+
+# verilator
+obj_dir
