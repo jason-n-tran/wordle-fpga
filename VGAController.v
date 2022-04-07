@@ -123,40 +123,57 @@ module VGAController(
     wire [7:0] rx_data;
 	wire read_data;
 	reg [7:0] rx_val;
-	reg terminal, terminal2;
-	/*always @(posedge read_data) begin
-	   if(rx_data[7]) begin
-	       terminal <= 1'b1;
-	   end
-	   if(terminal2) begin
-	       rx_val <= rx_data;
-	   end
-	   terminal2 <= 1'b0;
-	end
-	always @(negedge read_data) begin
-	   if(terminal) begin
-	       terminal2 <= 1'b1;
-	   end
-	   terminal <= 1'b0;
-	end*/
+	reg [7:0] rx_val1;
+	reg [7:0] rx_val2;
+	reg [7:0] rx_val3;
+	reg [7:0] rx_val4;
+	reg [7:0] rx_val5;
+	reg [2:0] i;
+	initial begin
+        i <= 3'b0;
+    end
 	always @(posedge read_data) begin
 	   if(rx_data[7] && !rx_data[2]) begin
 	       #1000
 	       rx_val <= rx_data;
+	       #1000
+	       rx_val2 <= rx_val1;
+	       #1000
+	       rx_val4 <= rx_val3;
+
+	       i <= i+1;
+	       if(i==4) i <= 0;
+	   end
+	end
+	wire[7:0] w0, w1, w2, w3, w4, w5;
+	assign w0 = rx_val;
+	assign w1 = rx_val1;
+	assign w2 = rx_val2;
+	assign w3 = rx_val3;
+	assign w4 = rx_val4;
+	assign w5 = rx_val5;
+	always @(negedge read_data) begin
+	   if(rx_data[7] && !rx_data[2]) begin
+	       #1000
+	       rx_val1 <= rx_val;
+	       #1000
+	       rx_val3 <= rx_val2;
+	       #1000
+	       rx_val5 <= rx_val4;
+	       
 	   end
 	end
 	
-	
 	Ps2Interface ps2(.ps2_clk(ps2_clk), .ps2_data(ps2_data), .clk(clk), .rst(), .tx_data(), .write_data(), .rx_data(rx_data), .read_data(read_data), .busy(), .err());
 	//assign ready_LED = (rx_val == 8'hF0);
-	assign LED0 = rx_val[0];
-	assign LED1 = rx_val[1];
-	assign LED2 = rx_val[2];
-	assign LED3 = rx_val[3];
-	assign LED4 = rx_val[4];
-	assign LED5 = rx_val[5];
-	assign LED6 = rx_val[6];
-	assign LED7 = rx_val[7];
+	assign LED0 = rx_val1[0];
+	assign LED1 = rx_val1[1];
+	assign LED2 = rx_val1[2];
+	assign LED3 = rx_val1[3];
+	assign LED4 = rx_val1[4];
+	assign LED5 = rx_val1[5];
+	assign LED6 = rx_val1[6];
+	assign LED7 = rx_val1[7];
 	assign LED8 = rx_data[0];
 	assign LED9 = rx_data[1];
 	assign LED10 = rx_data[2];
