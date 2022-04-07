@@ -1,0 +1,95 @@
+$date
+	Thu Apr 07 10:21:33 2022
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module read_words_tb $end
+$var wire 20 ! z [19:0] $end
+$var wire 12 " y [11:0] $end
+$var wire 1 # x $end
+$var integer 32 $ i [31:0] $end
+$scope module reading $end
+$var wire 1 # clk $end
+$var wire 12 % randAddress [11:0] $end
+$var wire 20 & word [19:0] $end
+$scope module WordleAnswersData $end
+$var wire 12 ' addr [11:0] $end
+$var wire 1 # clk $end
+$var wire 20 ( dataIn [19:0] $end
+$var wire 1 ) wEn $end
+$var reg 20 * dataOut [19:0] $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+bx *
+0)
+bz (
+b0 '
+bx &
+b0 %
+b0 $
+0#
+b0 "
+bx !
+$end
+#20000000000000
+b10101011101010111010 !
+b10101011101010111010 &
+b10101011101010111010 *
+1#
+b1 $
+#40000000000000
+0#
+b1 "
+b1 %
+b1 '
+b10 $
+#60000000000000
+b1010101110101100 !
+b1010101110101100 &
+b1010101110101100 *
+1#
+b11 $
+#80000000000000
+0#
+b10 "
+b10 %
+b10 '
+b100 $
+#100000000000000
+bx !
+bx &
+bx *
+1#
+b101 $
+#120000000000000
+0#
+b11 "
+b11 %
+b11 '
+b110 $
+#140000000000000
+1#
+b111 $
+#160000000000000
+0#
+b100 "
+b100 %
+b100 '
+b1000 $
+#180000000000000
+1#
+b1001 $
+#200000000000000
+0#
+b101 "
+b101 %
+b101 '
+b1010 $
