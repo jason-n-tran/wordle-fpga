@@ -22,4 +22,3 @@ module RAM #( parameter DATA_WIDTH = 8, ADDRESS_WIDTH = 8, DEPTH = 256, MEMFILE 
         end
     end
 endmodule
-
