@@ -120,15 +120,7 @@ module VGAController(
 		CHARACTER_ADDRESS_WIDTH = $clog2(CHARACTER_COUNT) + 1,
 		CHARACTER_DATA_WIDTH = 50*50;
 
-	/*wire a;
-    genvar i;
-    generate
-        for (i=0; i<8; i=i+1) begin: loop1
-		    dffe_ref a(.q(rx_val), .d(rx_data), .clk(read_data), .en(rx_data[7] && !rx_data[2]), .clr(1'b0));
-		end
-	endgenerate*/
-
-	wire [7:0] rx_data;
+    wire [7:0] rx_data;
 	wire read_data;
 	reg [7:0] rx_val;
 	reg [7:0] rx_val1;
@@ -142,12 +134,12 @@ module VGAController(
     end
 	always @(posedge read_data) begin
 	   if(rx_data[7] && !rx_data[2]) begin
-	       #1000
-	       rx_val <= rx_data;
-	       #1000
-	       rx_val2 <= rx_val1;
-	       #1000
 	       rx_val4 <= rx_val3;
+	       #10
+	       rx_val2 <= rx_val1;
+	       #10
+	       rx_val <= rx_data;
+
 
 	       i <= i+1;
 	       if(i==4) i <= 0;
@@ -162,34 +154,33 @@ module VGAController(
 	assign w5 = rx_val5;
 	always @(negedge read_data) begin
 	   if(rx_data[7] && !rx_data[2]) begin
-	       #1000
-	       rx_val1 <= rx_val;
-	       #1000
-	       rx_val3 <= rx_val2;
-	       #1000
 	       rx_val5 <= rx_val4;
-	       
+	       #10
+	       rx_val3 <= rx_val2;
+	       #10
+	       rx_val1 <= rx_val;
 	   end
 	end
 	
 	Ps2Interface ps2(.ps2_clk(ps2_clk), .ps2_data(ps2_data), .clk(clk), .rst(), .tx_data(), .write_data(), .rx_data(rx_data), .read_data(read_data), .busy(), .err());
 	//assign ready_LED = (rx_val == 8'hF0);
-	assign LED0 = rx_val1[0];
-	assign LED1 = rx_val1[1];
-	assign LED2 = rx_val1[2];
-	assign LED3 = rx_val1[3];
-	assign LED4 = rx_val1[4];
-	assign LED5 = rx_val1[5];
-	assign LED6 = rx_val1[6];
-	assign LED7 = rx_val1[7];
-	assign LED8 = rx_data[0];
-	assign LED9 = rx_data[1];
-	assign LED10 = rx_data[2];
-	assign LED11 = rx_data[3];
-	assign LED12 = rx_data[4];
-	assign LED13 = rx_data[5];
-	assign LED14 = rx_data[6];
-	assign LED15 = rx_data[7];
+	//ila_1 debug(.clk(clk), .probe0(rx_val), .probe1(rx_val1), .probe2(rx_val2), .probe3(rx_val3), .probe4(rx_val4), .probe5(rx_val5), .probe6(rx_data), .probe7({7'd0, read_data}), .probe8(8'd0), .probe9(8'd0));
+	assign LED0 = rx_val1[0]; //(rx_val2[0] == 1'b0); //
+	assign LED1 = rx_val1[1]; //(rx_val2[1] == 1'b0); //
+	assign LED2 = rx_val1[2]; //(rx_val2[2] == 1'b0); //
+	assign LED3 = rx_val1[3]; //(rx_val2[3] == 1'b0); //
+	assign LED4 = rx_val1[4]; //(rx_val2[4] == 1'b0); //
+	assign LED5 = rx_val1[5]; //(rx_val2[5] == 1'b0); //
+	assign LED6 = rx_val1[6]; //(rx_val2[6] == 1'b0); //
+	assign LED7 = rx_val1[7]; //(rx_val2[7] == 1'b0); //
+	assign LED8 = rx_data[0]; //(rx_val2[0] == 1'b1); //
+	assign LED9 = rx_data[1]; //(rx_val2[1] == 1'b1); //
+	assign LED10 = rx_data[2]; //(rx_val2[2] == 1'b1); //
+	assign LED11 = rx_data[3]; //(rx_val2[3] == 1'b1); //
+	assign LED12 = rx_data[4]; //(rx_val2[4] == 1'b1); //
+	assign LED13 = rx_data[5]; //(rx_val2[5] == 1'b1); //
+	assign LED14 = rx_data[6]; //(rx_val2[6] == 1'b1); //
+	assign LED15 = rx_data[7]; //(rx_val2[7] == 1'b1); //
     wire[6:0] asciiAddress;
 //    wire rx 
 	
@@ -200,7 +191,7 @@ module VGAController(
 		.MEMFILE({FILES_PATH, "ascii.mem"})) // Memory initialization
     asciiData(
         .clk(clk), 						 // Falling edge of the 100 MHz clk
-		.addr({1'b0, rx_val[6:0]}),					 // Image data address
+		.addr({1'b0, rx_val2[6:0]}),					 // Image data address
 		.dataOut(asciiAddress),				 // Color palette address
 		.wEn(1'b0)						 // We're always reading
     );
