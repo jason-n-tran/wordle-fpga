@@ -1,4 +1,4 @@
-module letter  #(parameter CORDW=10) (
+module letter  #(parameter CORDW=10, parameter FILES_PATH="") (
     input clk,
     input [4:0] char,
     input [CORDW-1:0] sx,
@@ -7,7 +7,7 @@ module letter  #(parameter CORDW=10) (
     input [CORDW-1:0] spr_y,
     output pix
 );
-    localparam FILES_PATH = "/home/raymond/Desktop/Duke/ECE350/wordle/memfiles/";
+    // localparam FILES_PATH = "/home/raymond/Desktop/Duke/ECE350/wordle/memfiles/";
 
     // VGA Timing Generation for a Standard VGA Screen
 	localparam 

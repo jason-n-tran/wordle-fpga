@@ -1,10 +1,10 @@
-module board  #(parameter CORDW=10) (
+module board  #(parameter CORDW=10, parameter FILES_PATH = "") (
     input clk,
     input [CORDW-1:0] sx,
     input [CORDW-1:0] sy,
     output pix
 );
-    localparam FILES_PATH = "/home/raymond/Desktop/Duke/ECE350/wordle/memfiles/";
+    // localparam FILES_PATH = "../../memfiles/";
 
     // VGA Timing Generation for a Standard VGA Screen
 	localparam 
@@ -18,7 +18,7 @@ module board  #(parameter CORDW=10) (
 		PALETTE_COLOR_COUNT = 256, 								 // Number of Colors available
 		PALETTE_ADDRESS_WIDTH = $clog2(PALETTE_COLOR_COUNT)+1; // Use built in log2 Command
 
-    wire [PIXEL_ADDRESS_WIDTH-1:0] imgAddress = sx + 640*sy;		
+    wire [PIXEL_ADDRESS_WIDTH-1:0] imgAddress = sx + 640*sy;	
     
     RAM #(		
 		.DEPTH(PIXEL_COUNT), 				     // Set RAM depth to contain every pixel

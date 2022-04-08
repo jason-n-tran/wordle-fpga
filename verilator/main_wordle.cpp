@@ -18,7 +18,7 @@ typedef struct Pixel {  // for SDL texture
 } Pixel;
 
 int main(int argc, char* argv[]) {
-    bool traceOn = true;
+    bool traceOn = false;
     Verilated::traceEverOn(traceOn);
     Verilated::commandArgs(argc, argv);
 

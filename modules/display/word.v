@@ -1,4 +1,4 @@
-module word #(parameter CORDW=10) (
+module word #(parameter CORDW=10, parameter FILES_PATH = "") (
     input clk,
     input [31:0] word_in,
     input [2:0] guess,
@@ -16,11 +16,11 @@ module word #(parameter CORDW=10) (
 
     wire [9:0] word_y = guess*78+ 16;
 
-    letter letter1(.clk(clk), .sx(sx), .sy(sy), .pix(letter1_pix), .spr_x(10'd140), .spr_y(word_y), .char(char1));
-    letter letter2(.clk(clk), .sx(sx), .sy(sy), .pix(letter2_pix), .spr_x(10'd220), .spr_y(word_y), .char(char2));
-    letter letter3(.clk(clk), .sx(sx), .sy(sy), .pix(letter3_pix), .spr_x(10'd300), .spr_y(word_y), .char(char3));
-    letter letter4(.clk(clk), .sx(sx), .sy(sy), .pix(letter4_pix), .spr_x(10'd380), .spr_y(word_y), .char(char4));
-    letter letter5(.clk(clk), .sx(sx), .sy(sy), .pix(letter5_pix), .spr_x(10'd460), .spr_y(word_y), .char(char5));
+    letter #(.FILES_PATH(FILES_PATH)) letter1(.clk(clk), .sx(sx), .sy(sy), .pix(letter1_pix), .spr_x(10'd140), .spr_y(word_y), .char(char1));
+    letter #(.FILES_PATH(FILES_PATH)) letter2(.clk(clk), .sx(sx), .sy(sy), .pix(letter2_pix), .spr_x(10'd220), .spr_y(word_y), .char(char2));
+    letter #(.FILES_PATH(FILES_PATH)) letter3(.clk(clk), .sx(sx), .sy(sy), .pix(letter3_pix), .spr_x(10'd300), .spr_y(word_y), .char(char3));
+    letter #(.FILES_PATH(FILES_PATH)) letter4(.clk(clk), .sx(sx), .sy(sy), .pix(letter4_pix), .spr_x(10'd380), .spr_y(word_y), .char(char4));
+    letter #(.FILES_PATH(FILES_PATH)) letter5(.clk(clk), .sx(sx), .sy(sy), .pix(letter5_pix), .spr_x(10'd460), .spr_y(word_y), .char(char5));
 
     assign pix = letter1_pix || letter2_pix || letter3_pix || letter4_pix || letter5_pix;
 

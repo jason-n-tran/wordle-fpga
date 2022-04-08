@@ -10,14 +10,15 @@ module RAM #( parameter DATA_WIDTH = 32, ADDRESS_WIDTH = 12, DEPTH = 4096, MEMFI
     
     integer i;
     initial begin
-        for (i = 0; i < DEPTH; i = i + 1) begin
-            MemoryArray[i] = 0;
-        end
         if(MEMFILE > 0) begin
             if(READ_HEX == 1) begin
                 $readmemh(MEMFILE, MemoryArray);
             end else begin
                 $readmemb(MEMFILE, MemoryArray);
+            end
+        end else begin
+            for (i = 0; i < DEPTH; i = i + 1) begin
+                MemoryArray[i] = 0;
             end
         end
     end
