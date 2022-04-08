@@ -120,7 +120,15 @@ module VGAController(
 		CHARACTER_ADDRESS_WIDTH = $clog2(CHARACTER_COUNT) + 1,
 		CHARACTER_DATA_WIDTH = 50*50;
 
-    wire [7:0] rx_data;
+	/*wire a;
+    genvar i;
+    generate
+        for (i=0; i<8; i=i+1) begin: loop1
+		    dffe_ref a(.q(rx_val), .d(rx_data), .clk(read_data), .en(rx_data[7] && !rx_data[2]), .clr(1'b0));
+		end
+	endgenerate*/
+
+	wire [7:0] rx_data;
 	wire read_data;
 	reg [7:0] rx_val;
 	reg [7:0] rx_val1;
