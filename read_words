@@ -1,0 +1,106 @@
+#! /c/Source/iverilog-install/bin/vvp
+:ivl_version "12.0 (devel)" "(s20150603-1110-g18392a46)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision - 12;
+:vpi_module "C:\iverilog\lib\ivl\system.vpi";
+:vpi_module "C:\iverilog\lib\ivl\vhdl_sys.vpi";
+:vpi_module "C:\iverilog\lib\ivl\vhdl_textio.vpi";
+:vpi_module "C:\iverilog\lib\ivl\v2005_math.vpi";
+:vpi_module "C:\iverilog\lib\ivl\va_math.vpi";
+S_000001dd98cf5f00 .scope module, "read_words_tb" "read_words_tb" 2 1;
+ .timescale 0 0;
+v000001dd98c4ea40_0 .net *"_ivl_4", 12 0, L_000001dd98d015c0;  1 drivers
+v000001dd98c46940_0 .var/i "i", 31 0;
+v000001dd98d00c60_0 .net "x", 0 0, L_000001dd98d01480;  1 drivers
+v000001dd98d01020_0 .net "y", 11 0, L_000001dd98d010c0;  1 drivers
+v000001dd98d01700_0 .net "z", 19 0, v000001dd98c4e720_0;  1 drivers
+L_000001dd98d010c0 .part L_000001dd98d015c0, 1, 12;
+L_000001dd98d01480 .part L_000001dd98d015c0, 0, 1;
+L_000001dd98d015c0 .part v000001dd98c46940_0, 0, 13;
+S_000001dd98cf62a0 .scope module, "reading" "read_words" 2 8, 3 1 0, S_000001dd98cf5f00;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "clk";
+    .port_info 1 /INPUT 12 "randAddress";
+    .port_info 2 /OUTPUT 20 "word";
+P_000001dd98c4a420 .param/str "FILES_PATH" 1 3 6, "D:/Documents/Duke/ECE350/final-project-team-12/";
+v000001dd98c4e860_0 .net "clk", 0 0, L_000001dd98d01480;  alias, 1 drivers
+v000001dd98c4e900_0 .net "randAddress", 11 0, L_000001dd98d010c0;  alias, 1 drivers
+v000001dd98c4e9a0_0 .net "word", 19 0, v000001dd98c4e720_0;  alias, 1 drivers
+S_000001dd98cf6430 .scope module, "WordleAnswersData" "RAM" 3 14, 4 2 0, S_000001dd98cf62a0;
+ .timescale -9 -12;
+    .port_info 0 /INPUT 1 "clk";
+    .port_info 1 /INPUT 1 "wEn";
+    .port_info 2 /INPUT 12 "addr";
+    .port_info 3 /INPUT 20 "dataIn";
+    .port_info 4 /OUTPUT 20 "dataOut";
+P_000001dd98c4bcd0 .param/l "ADDRESS_WIDTH" 0 4 2, +C4<00000000000000000000000000001100>;
+P_000001dd98c4bd08 .param/l "DATA_WIDTH" 0 4 2, +C4<00000000000000000000000000010100>;
+P_000001dd98c4bd40 .param/l "DEPTH" 0 4 2, +C4<00000000000000000000100100001011>;
+P_000001dd98c4bd78 .param/str "MEMFILE" 0 4 2, "D:/Documents/Duke/ECE350/final-project-team-12/wordle-answers.mem";
+v000001dd98c47010 .array "MemoryArray", 2314 0, 19 0;
+v000001dd98cf65c0_0 .net "addr", 11 0, L_000001dd98d010c0;  alias, 1 drivers
+v000001dd98d05be0_0 .net "clk", 0 0, L_000001dd98d01480;  alias, 1 drivers
+o000001dd98d0bfc8 .functor BUFZ 20, C4<zzzzzzzzzzzzzzzzzzzz>; HiZ drive
+v000001dd98c4e680_0 .net "dataIn", 19 0, o000001dd98d0bfc8;  0 drivers
+v000001dd98c4e720_0 .var "dataOut", 19 0;
+L_000001dd98d54fe8 .functor BUFT 1, C4<0>, C4<0>, C4<0>, C4<0>;
+v000001dd98c4e7c0_0 .net "wEn", 0 0, L_000001dd98d54fe8;  1 drivers
+E_000001dd98c4a560 .event posedge, v000001dd98d05be0_0;
+    .scope S_000001dd98cf6430;
+T_0 ;
+    %vpi_call 4 13 "$readmemh", P_000001dd98c4bd78, v000001dd98c47010 {0 0 0};
+    %end;
+    .thread T_0;
+    .scope S_000001dd98cf6430;
+T_1 ;
+    %wait E_000001dd98c4a560;
+    %load/vec4 v000001dd98c4e7c0_0;
+    %flag_set/vec4 8;
+    %jmp/0xz  T_1.0, 8;
+    %load/vec4 v000001dd98c4e680_0;
+    %load/vec4 v000001dd98cf65c0_0;
+    %pad/u 13;
+    %ix/vec4 3;
+    %ix/load 4, 0, 0; Constant delay
+    %assign/vec4/a/d v000001dd98c47010, 0, 4;
+    %jmp T_1.1;
+T_1.0 ;
+    %load/vec4 v000001dd98cf65c0_0;
+    %pad/u 13;
+    %ix/vec4 4;
+    %load/vec4a v000001dd98c47010, 4;
+    %assign/vec4 v000001dd98c4e720_0, 0;
+T_1.1 ;
+    %jmp T_1;
+    .thread T_1;
+    .scope S_000001dd98cf5f00;
+T_2 ;
+    %pushi/vec4 0, 0, 32;
+    %store/vec4 v000001dd98c46940_0, 0, 32;
+T_2.0 ;
+    %load/vec4 v000001dd98c46940_0;
+    %cmpi/s 10, 0, 32;
+    %jmp/0xz T_2.1, 5;
+    %delay 2632269824, 4656;
+    %vpi_call 2 19 "$display", "clk:%b randAddress:%b word:%b %h", v000001dd98d00c60_0, v000001dd98d01020_0, v000001dd98d01700_0, v000001dd98d01700_0 {0 0 0};
+    %load/vec4 v000001dd98c46940_0;
+    %addi 1, 0, 32;
+    %store/vec4 v000001dd98c46940_0, 0, 32;
+    %jmp T_2.0;
+T_2.1 ;
+    %vpi_call 2 24 "$finish" {0 0 0};
+    %end;
+    .thread T_2;
+    .scope S_000001dd98cf5f00;
+T_3 ;
+    %vpi_call 2 30 "$dumpfile", "read_words.vcd" {0 0 0};
+    %vpi_call 2 32 "$dumpvars", 32'sb00000000000000000000000000000000, S_000001dd98cf5f00 {0 0 0};
+    %end;
+    .thread T_3;
+# The file index is used to find the file name in the following table.
+:file_names 5;
+    "N/A";
+    "<interactive>";
+    "read_words_tb.v";
+    "read_words.v";
+    "RAM.v";

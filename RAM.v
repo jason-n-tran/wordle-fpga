@@ -4,11 +4,10 @@ module RAM #( parameter DATA_WIDTH = 32, ADDRESS_WIDTH = 12, DEPTH = 4096, MEMFI
     input wire                     wEn,
     input wire [ADDRESS_WIDTH-1:0] addr,
     input wire [DATA_WIDTH-1:0]    dataIn,
-    output reg [DATA_WIDTH-1:0]    dataOut = 0);
+    output reg [DATA_WIDTH-1:0]    dataOut);
     
     reg[DATA_WIDTH-1:0] MemoryArray[0:DEPTH-1];
     
-    integer i;
     initial begin
         if(MEMFILE > 0) begin
             if(READ_HEX == 1) begin
