@@ -31,26 +31,77 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
         .de
     );
 
-    wire board_pix, word_out1, word_out2, word_out3, word_out4, word_out5, word_out6;
+        wire board_pix, word_out1, word_out2, word_out3, word_out4, word_out5, word_out6;
+    wire [31:0] words_in [5:0];
+    assign words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    assign words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
+    assign words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
+    assign words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    assign words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    assign words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+
+    wire letter_pix;
 
     board  #(.FILES_PATH(FILES_PATH)) board(.clk(clk_pix), .sx(sx), .sy(sy), .pix(board_pix));
 
-    word  #(.FILES_PATH(FILES_PATH)) word1 (.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd0), .pix(word_out1) );
-    word  #(.FILES_PATH(FILES_PATH)) word2(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 7'd0} ), .guess(3'd1), .pix(word_out2) );
-    word  #(.FILES_PATH(FILES_PATH)) word3(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 7'd0} ), .guess(3'd2), .pix(word_out3) );
-    word  #(.FILES_PATH(FILES_PATH)) word4(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd3), .pix(word_out4) );
-    word  #(.FILES_PATH(FILES_PATH)) word5(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd4), .pix(word_out5) );
-    word  #(.FILES_PATH(FILES_PATH)) word6(.clk(clk_pix), .sx(sx), .sy(sy), .word_in( {5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 7'd0} ), .guess(3'd5), .pix(word_out6) );
+    reg[2:0] col;
+    always @* begin
+        if (sx < 10'd220)
+            col = 0;
+        else if (sx < 10'd300)
+            col = 1; 
+        else if (sx < 10'd380)
+            col = 2; 
+        else if (sx < 10'd460)
+            col = 3; 
+        else if (sx < 10'd540)
+            col = 4; 
+    end
 
-    wire words = word_out1 || word_out2 || word_out3 || word_out4 || word_out5 || word_out6;
+    reg[2:0] row;
+    always @* begin
+        if (sy < 10'd94)
+            row = 0;
+        else if (sy < 10'd172)
+            row = 1; 
+        else if (sy < 10'd250)
+            row = 2; 
+        else if (sy < 10'd328)
+            row = 3; 
+        else if (sy < 10'd406)
+            row = 4; 
+        else
+            row = 5; 
+    end
 
- 
+    reg [4:0] char;
+    reg [9:0] spr_x;
+    reg [9:0] spr_y;
+
+    localparam [49:0] x_coords = {10'd460, 10'd380, 10'd300, 10'd220, 10'd140};
+    localparam [59:0] y_coords = {10'd406, 10'd328, 10'd250, 10'd172, 10'd94, 10'd16};
+    
+    integer i,j;
+    always @(row, col) begin
+        for (i = 0; i < 5; i = i+1) begin
+            for (j = 0; j < 6; j = j + 1) begin
+                if(col == i && row == j) begin
+                    spr_x = x_coords[10*i +: 10];
+                    spr_y = y_coords[10*j +: 10];
+                    char = words_in[j][30-5*i -: 5];
+                end
+            end
+        end
+    end
+
+    letter #(.FILES_PATH(FILES_PATH)) letter(.clk(clk_pix), .sx(sx), .sy(sy), .pix(letter_pix), .spr_x(spr_x), .spr_y(spr_y), .char(char));
+
     reg [3:0] paint_r, paint_g, paint_b;
 
     always @* begin
-        paint_r = (words || board_pix) ? 4'h0 : 4'hF;
-        paint_g = (words || board_pix) ? 4'h0 : 4'hF;
-        paint_b = (words || board_pix) ? 4'h0 : 4'hF;
+        paint_r = (letter_pix || board_pix) ? 4'h0 : 4'hF;
+        paint_g = (letter_pix || board_pix) ? 4'h0 : 4'hF;
+        paint_b = (letter_pix || board_pix) ? 4'h0 : 4'hF;
     end
 
     // SDL output (8 bits per colour channel)
