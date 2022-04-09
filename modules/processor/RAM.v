@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-module RAM #( parameter DATA_WIDTH = 32, ADDRESS_WIDTH = 12, DEPTH = 4096) (
+module RAM #( parameter DATA_WIDTH = 32, ADDRESS_WIDTH = 12, DEPTH = 4096, MEMFILE = "", READ_HEX = 1) (
     input wire                     clk,
     input wire                     wEn,
     input wire [ADDRESS_WIDTH-1:0] addr,
@@ -10,12 +10,17 @@ module RAM #( parameter DATA_WIDTH = 32, ADDRESS_WIDTH = 12, DEPTH = 4096) (
     
     integer i;
     initial begin
-        for (i = 0; i < DEPTH; i = i + 1) begin
-            MemoryArray[i] <= 0;
+        if(MEMFILE > 0) begin
+            if(READ_HEX == 1) begin
+                $readmemh(MEMFILE, MemoryArray);
+            end else begin
+                $readmemb(MEMFILE, MemoryArray);
+            end
+        end else begin
+            for (i = 0; i < DEPTH; i = i + 1) begin
+                MemoryArray[i] = 0;
+            end
         end
-        // if(MEMFILE > 0) begin
-        //     $readmemh(MEMFILE, MemoryArray);
-        // end
     end
     
     always @(posedge clk) begin
