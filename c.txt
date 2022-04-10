@@ -1,4 +1,3 @@
-Wrapper_tb.v
 -y ./modules/
 -y ./modules/multdiv/
 -y ./modules/util/
@@ -6,4 +5,5 @@ Wrapper_tb.v
 -y ./modules/alu/
 -y ./modules/latches/
 -y ./modules/processor/
--y ./modules/display
+-y ./modules/display/
+-y ./modules/wordle/
