@@ -25,13 +25,18 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
     );
 
     wire board_pix, word_out1, word_out2, word_out3, word_out4, word_out5, word_out6;
-    wire [31:0] words_in [5:0];
-    assign words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-    assign words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
-    assign words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
-    assign words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-    assign words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-    assign words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+
+    reg [31:0] words_in [5:0];
+    initial begin
+        words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
+        words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
+        words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    end
+
+    wire[31:0] actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
 
     wire letter_pix;
 
@@ -39,29 +44,29 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
 
     reg[2:0] col;
     always @* begin
-        if (sx < 10'd220)
+        if (sx < 10'd208)
             col = 0;
-        else if (sx < 10'd300)
+        else if (sx < 10'd287)
             col = 1; 
-        else if (sx < 10'd380)
+        else if (sx < 10'd366)
             col = 2; 
-        else if (sx < 10'd460)
+        else if (sx < 10'd445)
             col = 3; 
-        else if (sx < 10'd540)
+        else if (sx < 10'd524)
             col = 4; 
     end
 
     reg[2:0] row;
     always @* begin
-        if (sy < 10'd94)
+        if (sy < 10'd88)
             row = 0;
-        else if (sy < 10'd172)
+        else if (sy < 10'd165)
             row = 1; 
-        else if (sy < 10'd250)
+        else if (sy < 10'd242)
             row = 2; 
-        else if (sy < 10'd328)
+        else if (sy < 10'd319)
             row = 3; 
-        else if (sy < 10'd406)
+        else if (sy < 10'd396)
             row = 4; 
         else
             row = 5; 
@@ -71,8 +76,8 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
     reg [9:0] spr_x;
     reg [9:0] spr_y;
 
-    localparam [49:0] x_coords = {10'd460, 10'd380, 10'd300, 10'd220, 10'd140};
-    localparam [59:0] y_coords = {10'd406, 10'd328, 10'd250, 10'd172, 10'd94, 10'd16};
+    localparam [49:0] x_coords = {10'd456, 10'd377, 10'd298, 10'd219, 10'd140};
+    localparam [59:0] y_coords = {10'd401, 10'd324, 10'd247, 10'd170, 10'd93, 10'd16};
     
     integer i,j;
     always @(row, col) begin
@@ -89,12 +94,39 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
 
     letter #(.FILES_PATH(FILES_PATH)) letter(.clk(clk_pix), .sx(sx), .sy(sy), .pix(letter_pix), .spr_x(spr_x), .spr_y(spr_y), .char(char));
 
+    // letter backgrounds
+
+    wire [9:0] result [5:0];
+    wire [9:0] res0;
+    genvar compare_i;
+    generate
+        for(compare_i = 0; compare_i < 6; compare_i = compare_i + 1) begin: loop_compare
+            compare_words compare(.guess(words_in[compare_i]), .actual(actual), .result(result[compare_i]));
+        end
+    endgenerate
+
+    reg square;
+    reg [11:0] square_color;
+    always @(sx,sy, row, col) begin
+        square = words_in[row][31] && (sx >= 127+ col*79 && sx <= 192+79*col) && (sy >= 11+77*row && sy <= 75+77*row);
+        case (result[row][9-col*2 -: 2])
+            2'd2: square_color = 12'h6A6; // green
+            2'd1: square_color = 12'hDC7; // yellow
+            2'd0: square_color = 12'h777; // grey
+            default: square_color = 12'hFFF;
+        endcase
+    end
+
+    // drawing
+
     reg [3:0] paint_r, paint_g, paint_b;
 
+    wire draw_letter = letter_pix && words_in[row][31]; 
+
     always @* begin
-        paint_r = (letter_pix || board_pix) ? 4'h0 : 4'hF;
-        paint_g = (letter_pix || board_pix) ? 4'h0 : 4'hF;
-        paint_b = (letter_pix || board_pix) ? 4'h0 : 4'hF;
+        paint_r = (draw_letter || board_pix) ? 4'h0 : (square) ? square_color[11:8]: 4'hF;
+        paint_g = (draw_letter || board_pix) ? 4'h0 : (square) ? square_color[7:4]: 4'hF;
+        paint_b = (draw_letter || board_pix) ? 4'h0 : (square) ? square_color[3:0]: 4'hF;
     end
 
     // SDL output (8 bits per colour channel)
