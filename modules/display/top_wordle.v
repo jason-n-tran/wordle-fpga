@@ -24,7 +24,7 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
         .de
     );
 
-    wire board_pix, word_out1, word_out2, word_out3, word_out4, word_out5, word_out6;
+    wire board_pix;
 
     reg [31:0] words_in [5:0];
     initial begin
