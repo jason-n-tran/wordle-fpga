@@ -3,7 +3,6 @@ module compare_words (
     input [31:0] actual,
     output reg [9:0] result
 );
-
     reg [51:0] actual_freq;
 
     integer i;
@@ -16,7 +15,7 @@ module compare_words (
             actual_freq[2*j + 1 -: 1] = actual_freq[2*j + 1 -: 1] + 1;
         end
     end
-    
+
     initial begin
         for(i=0; i < 5; i = i+1)begin
             if (guess[30-5*i -: 5] == actual[30-5*i -: 5]) begin
@@ -28,7 +27,5 @@ module compare_words (
                 result[9-2*i -: 2] = 2'd0;
             end
         end
-    end
-
-    
+    end  
 endmodule
