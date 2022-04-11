@@ -82,7 +82,7 @@ int main(int argc, char* argv[]) {
     uint64_t frame_count = 0;
 
     // main loop
-    while ((!traceOn) || (traceOn && frame_count < 10)) {
+    while ((!traceOn) || (traceOn && frame_count < 5)) {
         // cycle the clock
         top->clk_pix ^= 1;
         top->eval();
