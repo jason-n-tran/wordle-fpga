@@ -27,16 +27,18 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
     wire board_pix;
 
     reg [31:0] words_in [5:0];
-    initial begin
-        words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
-        words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
-        words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-    end
 
-    wire[31:0] actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
+    reg [31:0] actual;
+
+    // initial begin
+    //     words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    //     words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
+    //     words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
+    //     words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    //     words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    //     words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+    //     actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
+    // end
 
     wire letter_pix;
 
@@ -96,14 +98,47 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
 
     // letter backgrounds
 
-    wire [9:0] result [5:0];
-    wire [9:0] res0;
-    genvar compare_i;
-    generate
-        for(compare_i = 0; compare_i < 6; compare_i = compare_i + 1) begin: loop_compare
-            compare_words compare(.guess(words_in[compare_i]), .actual(actual), .result(result[compare_i]));
+    reg [9:0] result [5:0];
+
+    // genvar compare_i;
+    // generate
+    //     for(compare_i = 0; compare_i < 6; compare_i = compare_i + 1) begin: loop_compare
+    //         compare_words compare(.guess(words_in[compare_i]), .actual(actual), .result(result[compare_i]));
+    //     end
+    // endgenerate
+
+    integer m;
+    reg [51:0] actual_freq;
+
+    initial begin
+        actual_freq = 0;
+
+        words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
+        words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
+        words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
+        
+        for(i = 0; i < 5; i = i +1)begin
+            j = actual[30-5*i -: 5];
+            actual_freq[2*j + 1 -: 1] = actual_freq[2*j + 1 -: 1] + 1;
         end
-    endgenerate
+        for(m=0; m < 5; m = m+1)begin
+            for (i = 0; i < 5; i = i+1) begin
+                if (words_in[m][30-5*i -: 5] == actual[30-5*i -: 5]) begin
+                    result[m][9-2*i -: 2] = 2'd2;
+                end else if(actual_freq[words_in[m][30-5*i -: 5]*2+1 -: 1] > 0) begin
+                    result[m][9-2*i -: 2] = 2'd1;
+                end
+                else begin
+                    result[m][9-2*i -: 2] = 2'd0;
+                end 
+            end
+        end
+    end  
+
 
     reg square;
     reg [11:0] square_color;
