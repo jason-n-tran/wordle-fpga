@@ -115,7 +115,7 @@ module processor(
 
     // PC src 
     wire [31:0] pc_jump, pc_jump_reg, pc_branch;
-    wire dx_is_bne, dx_is_blt, dx_is_branch, dx_branch_taken;
+    wire dx_is_bne, dx_is_blt, dx_is_beq, dx_is_branch, dx_branch_taken;
 
     wire dx_is_j = !dx_op[4] && !dx_op[3] && !dx_op[2] && !dx_op[1] && dx_op[0];
     wire dx_is_jr = !dx_op[4] && !dx_op[3] && dx_op[2] && !dx_op[1] && !dx_op[0];
@@ -124,14 +124,15 @@ module processor(
 
     assign dx_is_bne = !dx_op[4] && !dx_op[3] && !dx_op[2] && dx_op[1] && !dx_op[0];
     assign dx_is_blt = !dx_op[4] && !dx_op[3] && dx_op[2] && dx_op[1] && !dx_op[0];
+    assign dx_is_beq = !dx_op[4] && dx_op[3] && !dx_op[2] && !dx_op[1] && dx_op[0];
     wire dx_is_bex = dx_op[4] && !dx_op[3] && dx_op[2] && dx_op[1] && !dx_op[0];
-    assign dx_is_branch = dx_is_bne || dx_is_blt;
+    assign dx_is_branch = dx_is_bne || dx_is_blt || dx_is_beq;
 
     assign pc_jump = target;
     assign pc_jump_reg = alu_B_in;
     add pc_branch_add(.out(pc_branch),.in0(dx_pc),.in1(sign_ext_imm), .c0(1'b0));
     
-    assign dx_branch_taken = (dx_is_bne && alu_ne) || (dx_is_blt && alu_ne ? !alu_lt : 1'b0);
+    assign dx_branch_taken = (dx_is_bne && alu_ne) || (dx_is_blt && alu_ne ? !alu_lt : 1'b0) || (dx_is_beq && !alu_ne);
 
     tri_state32 tri_pc_j(pc_next, pc_jump, dx_is_jump);
     tri_state32 tri_pc_jr(pc_next, pc_jump_reg, dx_is_jr);
