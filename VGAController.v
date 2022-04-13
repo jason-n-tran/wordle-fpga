@@ -120,7 +120,7 @@ module VGAController(
 		CHARACTER_ADDRESS_WIDTH = $clog2(CHARACTER_COUNT) + 1,
 		CHARACTER_DATA_WIDTH = 50*50;
 
-    wire [7:0] rx_data;
+    /*wire [7:0] rx_data;
 	wire read_data;
 	reg [7:0] rx_val;
 	reg [7:0] rx_val1;
@@ -181,9 +181,9 @@ module VGAController(
 	assign LED13 = rx_data[5]; //(rx_val2[5] == 1'b1); //
 	assign LED14 = rx_data[6]; //(rx_val2[6] == 1'b1); //
 	assign LED15 = rx_data[7]; //(rx_val2[7] == 1'b1); //
-    wire[6:0] asciiAddress;
+    
 //    wire rx 
-	
+		
 	RAM #(		
 		.DEPTH(256), 				    
 		.DATA_WIDTH(7),     
@@ -194,8 +194,12 @@ module VGAController(
 		.addr({1'b0, rx_val2[6:0]}),					 // Image data address
 		.dataOut(asciiAddress),				 // Color palette address
 		.wEn(1'b0)						 // We're always reading
-    );
-	
+    );*/
+	wire[6:0] asciiAddress, ascii1;
+	wire letter_ready;
+	Keyboard_input kbin(.clk(clk), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(asciiAddress), .ascii_val1(ascii1), 
+	.LED0(LED0), .LED1(LED1), .LED2(LED2), .LED3(LED3), .LED4(LED4), .LED5(LED5), .LED6(LED6), .LED7(LED7), .LED8(LED8), .LED9(LED9), .LED10(LED10), .LED11(LED11), .LED12(LED12), .LED13(LED13), .LED14(LED14), .LED15(LED15), .letter_ready(letter_ready));
+	//Keyboard_input kbin(.clk(clk), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(asciiAddress), .ascii_val1(ascii1)); 
 	RAM #(		
 		.DEPTH(CHARACTER_COUNT), 				     // Set RAM depth to contain every char
 		.DATA_WIDTH(8),      // Set data width according to the color palette
@@ -208,8 +212,6 @@ module VGAController(
 		.wEn(1'b0)						 // We're always reading
     );
     
-
-
 	wire [PIXEL_ADDRESS_WIDTH-1:0] imgAddress;  	 // Image address for the image data
 	wire [PALETTE_ADDRESS_WIDTH-1:0] colorAddr;
 	wire textColorAddress; 	 // Color address for the color palette
