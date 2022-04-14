@@ -1,6 +1,6 @@
 module lfsr
    (
-    input             clk,
+    input clk,
     input rst,
    output[11:0] randNum
     );
