@@ -1,6 +1,6 @@
 module stall(stall, fd_inst, dx_inst);
     output stall;
-    input [31:0] fd_inst, dx_inst, xm_inst, mw_inst;
+    input [31:0] fd_inst, dx_inst;
 
     wire [4:0] fd_rs = fd_inst[21:17];
     wire [4:0] fd_rt = fd_inst[16:12];

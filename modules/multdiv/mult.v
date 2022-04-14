@@ -36,7 +36,7 @@ module mult(A, B, clk, count, prod, overflow);
 
     wire left_all_zeros = ~|prodmult[64:32];    // all ones in left 32 bits and msb of product
     wire left_all_ones = &prodmult[64:32];      // all zeroes in left 32 bits and msb of product
-    wire sign_overflow = left_all_zeros ~| left_all_ones;
+    nor nor0(sign_overflow, left_all_zeros, left_all_ones);
     wire max_neg_overflow = A[31] && B[31] && prod[31]; // neg A and neg B should produce a positive product
     or overflow(overflow, sign_overflow, max_neg_overflow);
 

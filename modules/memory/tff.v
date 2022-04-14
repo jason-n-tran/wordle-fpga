@@ -1,5 +1,5 @@
 module tff (q, T, clk, clr);
-    input clk, rest, T, clr;
+    input clk, T, clr;
     output q;
     wire w;
     xor xor1(w, T, q);

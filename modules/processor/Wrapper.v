@@ -24,8 +24,9 @@
  *
  **/
 
-module Wrapper (clock, reset);
+module Wrapper (clock, reset, required_output);
 	input clock, reset;
+	output required_output;
 
 	wire rwe, mwe;
 	wire[4:0] rd, rs1, rs2;

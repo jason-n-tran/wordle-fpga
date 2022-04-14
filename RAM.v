@@ -15,11 +15,12 @@ module RAM #( parameter DATA_WIDTH = 32, ADDRESS_WIDTH = 12, DEPTH = 4096, MEMFI
             end else begin
                 $readmemb(MEMFILE, MemoryArray);
             end
-        end else begin
+        end 
+        /*else begin
             for (i = 0; i < DEPTH; i = i + 1) begin
                 MemoryArray[i] = 0;
             end
-        end
+        end*/
     end
     
     always @(posedge clk) begin
