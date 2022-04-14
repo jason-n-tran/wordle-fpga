@@ -50,11 +50,14 @@ module VGAController(
 	   downold <= 1'b0;
 	   leftold <= 1'b0;
 	   rightold <= 1'b0;
+	   randNumb <= 12'b0;
 	end
 	
 	reg upold, downold, leftold, rightold;
+	wire[11:0] randomNumber;
+	reg[11:0] randNumb;
 	
-
+    lfsr(.clk(clk), .rst(right), .randNum(randomNumber));
 	
 	always @(posedge clk) begin
         if(up && upold != up) begin
@@ -65,7 +68,7 @@ module VGAController(
         
         else if(down && downold !=down) begin
             y_square0 = y_square0 +1;
-            
+            randNumb <= randomNumber;
             #100;
         end
         
@@ -95,6 +98,20 @@ module VGAController(
          rightold <= right;
          leftold <= left;
 	end
+	
+	assign LED0 = randNumb[0];
+	assign LED1 = randNumb[1];
+	assign LED2 = randNumb[2];
+	assign LED3 = randNumb[3];
+	assign LED4 = randNumb[4];
+	assign LED5 = randNumb[5];
+	assign LED6 = randNumb[6];
+	assign LED7 = randNumb[7];
+	assign LED8 = randNumb[8];
+	assign LED9 = randNumb[9];
+	assign LED10 = randNumb[10];
+	assign LED11 = randNumb[11];
+	ila_0 debug(.clk(clk), .probe0(randomNumber), .probe1(randNumb));
 	
 	VGATimingGenerator #(
 		.HEIGHT(VIDEO_HEIGHT), // Use the standard VGA Values
@@ -197,9 +214,9 @@ module VGAController(
     );*/
 	wire[6:0] asciiAddress, ascii1;
 	wire letter_ready;
-	Keyboard_input kbin(.clk(clk), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(asciiAddress), .ascii_val1(ascii1), 
-	.LED0(LED0), .LED1(LED1), .LED2(LED2), .LED3(LED3), .LED4(LED4), .LED5(LED5), .LED6(LED6), .LED7(LED7), .LED8(LED8), .LED9(LED9), .LED10(LED10), .LED11(LED11), .LED12(LED12), .LED13(LED13), .LED14(LED14), .LED15(LED15), .letter_ready(letter_ready));
-	//Keyboard_input kbin(.clk(clk), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(asciiAddress), .ascii_val1(ascii1)); 
+	//Keyboard_input kbin(.clk(clk), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(asciiAddress), .ascii_val1(ascii1), 
+	//.LED0(LED0), .LED1(LED1), .LED2(LED2), .LED3(LED3), .LED4(LED4), .LED5(LED5), .LED6(LED6), .LED7(LED7), .LED8(LED8), .LED9(LED9), .LED10(LED10), .LED11(LED11), .LED12(LED12), .LED13(LED13), .LED14(LED14), .LED15(LED15), .letter_ready(letter_ready));
+	Keyboard_input kbin(.clk(clk), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(asciiAddress), .ascii_val1(ascii1)); 
 	RAM #(		
 		.DEPTH(CHARACTER_COUNT), 				     // Set RAM depth to contain every char
 		.DATA_WIDTH(8),      // Set data width according to the color palette
