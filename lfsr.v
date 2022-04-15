@@ -21,6 +21,6 @@ module lfsr
    xor(w12, w11, w10);
    xor(w13, w12, w9);
    xor(w14, w13, w3);
-   assign randNum = {w11, w10, w9, w8, w7, w6, w5, w4, w3, w2, w1, w0};
+   assign randNum = {1'b0, w10, w9, w8, w7, w6, w5, w4, w3, w2, w1, w0};
 
 endmodule
