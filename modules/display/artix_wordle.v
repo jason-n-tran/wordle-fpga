@@ -1,7 +1,12 @@
 module artix_wordle #(parameter CORDW=10) (  // coordinate width
     input       clk,             // pixel clock
     input       reset,             // sim reset
-    input reg [31:0] words_in [5:0],
+    input       word1,
+    input       word2,
+    input       word3,
+    input       word4,
+    input       word5,
+    input       word6,
     output      reg vga_hsync,
     output      reg vga_vsync,
     output      reg [3:0] vga_r,         // 4-bit red
@@ -34,7 +39,7 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
 
     wire board_pix;
 
-    // reg [31:0] words_in [5:0];
+    reg [31:0] words_in [5:0];
     reg [31:0] actual;
 
     wire letter_pix;
@@ -102,7 +107,12 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
     integer m;
     initial begin
         actual_freq = 0;
-
+        words_in[0] = word1;
+        words_in[1] = word2;
+        words_in[2] = word3;
+        words_in[3] = word4;
+        words_in[4] = word5;
+        words_in[5] = word6;
         // words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
         // words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
         // words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};

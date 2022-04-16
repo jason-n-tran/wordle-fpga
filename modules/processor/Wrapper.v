@@ -108,15 +108,15 @@ module Wrapper (
 		.letter(letter), .letter_en(letter_ready), .actual(actual), .actual_en(start),
 		.word1, .word2, .word3, .word4, .word5, .word6);
 
-	reg [31:0] words_in [5:0];
-	always @* begin
-		words_in[0] = word1;
-		words_in[1] = word2;
-		words_in[2] = word3;
-		words_in[3] = word4;
-		words_in[4] = word5;
-		words_in[5] = word6;
-	end
+	// reg [31:0] words_in [5:0];
+	// always @* begin
+	// 	words_in[0] = word1;
+	// 	words_in[1] = word2;
+	// 	words_in[2] = word3;
+	// 	words_in[3] = word4;
+	// 	words_in[4] = word5;
+	// 	words_in[5] = word6;
+	// end
 						
 	// Processor Memory (RAM)
 	RAM #(.MEMFILE("words.mem"), .READ_HEX(0), .DEPTH(WORDS_DEPTH), .ADDRESS_WIDTH(19))
@@ -126,6 +126,6 @@ module Wrapper (
 		.dataIn(memDataIn), 
 		.dataOut(memDataOut));
 
-	artix_wordle display(.clk(clock), .reset(reset), .words_in, .vga_hsync(hSync), .vga_vsync(vSync), .vga_r, .vga_g, .vga_b);
+	artix_wordle display(.clk(clock), .reset(reset), .word1, .word2, .word3, .word4, .word5, .word6, .vga_hsync(hSync), .vga_vsync(vSync), .vga_r, .vga_g, .vga_b);
 
 endmodule
