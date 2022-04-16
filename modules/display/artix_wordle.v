@@ -1,13 +1,12 @@
 module artix_wordle #(parameter CORDW=10) (  // coordinate width
     input       clk,             // pixel clock
     input       reset,             // sim reset
+    input reg [31:0] words_in [5:0],
     output      reg vga_hsync,
     output      reg vga_vsync,
     output      reg [3:0] vga_r,         // 4-bit red
     output      reg [3:0] vga_g,         // 4-bit green
-    output      reg [3:0] vga_b,          // 4-bit blue
-    output      [9:0] res_led,
-    output      test_led
+    output      reg [3:0] vga_b          // 4-bit blue
     );
 
     localparam FILES_PATH = "../../memfiles/";
@@ -35,7 +34,7 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
 
     wire board_pix;
 
-    reg [31:0] words_in [5:0];
+    // reg [31:0] words_in [5:0];
     reg [31:0] actual;
 
     wire letter_pix;
@@ -104,12 +103,12 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
     initial begin
         actual_freq = 0;
 
-        words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
-        words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
-        words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        // words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        // words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
+        // words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
+        // words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        // words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        // words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
         actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
         
         for(i = 0; i < 5; i = i +1)begin
@@ -146,12 +145,6 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
             default: square_color = 12'hFFF;
         endcase
     end
-    
-//    assign res_led[9:0] = result[1];
-    assign res_led = 4'd4;
-    assign test_led = 1'b1;
-    
-    ila_0 debuggers(.clk(clk), .probe0(result[0]), .probe1(res_test), .probe2(actual), .probe3(words_in[0]), .probe4(word_in_test));
 
     // drawing
 

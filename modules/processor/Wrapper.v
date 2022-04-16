@@ -24,9 +24,18 @@
  *
  **/
 
-module Wrapper (clock, reset, required_output);
-	input clock, reset;
-	output required_output;
+module Wrapper (
+	input clock,
+	input reset,
+	output reg hSync,
+	output reg vSync,
+	output reg [3:0] vga_r,
+	output reg [3:0] vga_g,
+	output reg [3:0] vga_b,
+	input start_game,
+	inout ps2_clk,
+	inout ps2_data
+);
 
 	wire rwe, mwe;
 	wire[4:0] rd, rs1, rs2;
@@ -60,12 +69,54 @@ module Wrapper (clock, reset, required_output);
 		.addr(instAddr[11:0]), 
 		.dataOut(instData));
 	
+	wire [31:0] word1, word2, word3, word4, word5, word6;
+
+	wire[11:0] randomNumber;
+	reg[11:0] randNumb;
+	
+    lfsr lfsr(.clk(clock), .rst(reset), .randNum(randomNumber));
+	reg start_game_old;
+	initial begin
+		randNumb = 0;
+	end
+
+	reg start;
+
+	always @(posedge clock) begin
+		if(start_game && start_game_old != start_game) begin
+			randNumb <= randomNumber;
+			start <= 1'b1;
+		end
+		start_game_old <= start_game;
+	end
+	wire [31:0] actual;
+	read_words read_words(.clk(clock), .randAddress(randNumb), .word(actual));
+
+	wire [6:0] ascii0, ascii1;
+	wire [31:0] letter;
+	assign letter = ascii0 - 65 + {1'b1, 31'b0};
+	wire letter_ready;
+
+	Keyboard_input kbin(.clk(clock), .ps2_clk(ps2_clk), .ps2_data(ps2_data), .ascii_val0(ascii0), .ascii_val1(ascii1), .letter_ready); 
+
 	// Register File
 	regfile RegisterFile(.clock(clock), 
 		.ctrl_writeEnable(rwe), .ctrl_reset(reset), 
 		.ctrl_writeReg(rd),
 		.ctrl_readRegA(rs1), .ctrl_readRegB(rs2), 
-		.data_writeReg(rData), .data_readRegA(regA), .data_readRegB(regB));
+		.data_writeReg(rData), .data_readRegA(regA), .data_readRegB(regB),
+		.letter(letter), .letter_en(letter_ready), .actual(actual), .actual_en(start),
+		.word1, .word2, .word3, .word4, .word5, .word6);
+
+	reg [31:0] words_in [5:0];
+	always @* begin
+		words_in[0] = word1;
+		words_in[1] = word2;
+		words_in[2] = word3;
+		words_in[3] = word4;
+		words_in[4] = word5;
+		words_in[5] = word6;
+	end
 						
 	// Processor Memory (RAM)
 	RAM #(.MEMFILE("words.mem"), .READ_HEX(0), .DEPTH(WORDS_DEPTH), .ADDRESS_WIDTH(19))
@@ -74,5 +125,7 @@ module Wrapper (clock, reset, required_output);
 		.addr(memAddr[18:0]), 
 		.dataIn(memDataIn), 
 		.dataOut(memDataOut));
+
+	artix_wordle display(.clk(clock), .reset(reset), .words_in, .vga_hsync(hSync), .vga_vsync(vSync), .vga_r, .vga_g, .vga_b);
 
 endmodule

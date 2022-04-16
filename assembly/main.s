@@ -10,7 +10,7 @@ addi $guess_count $r0, 0    # guess_count = 0
 main:
     letter_5:
         wait_for_keyboard:
-            blt $letter, $r25, wait_for_keyboard
+            blt $letter, $r0, wait_for_keyboard
         addi $letter_count, $letter_count, 1        # increase letter count
         # start beq guesses
         beq $guess_count, $r0, guess0_1
