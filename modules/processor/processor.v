@@ -146,7 +146,8 @@ module processor(
     wire [1:0] alu_bypass_selectA, alu_bypass_selectB;
     wire [31:0] rstatus;
 
-    wire overflow = alu_overflow || (multdiv_err && multdiv_rdy);
+    wire dx_nop = !dx_op[4] && !dx_op[3] && !dx_op[2] && !dx_op[1] && !dx_op[0];
+    wire overflow = !dx_nop && (alu_overflow || (multdiv_err && multdiv_rdy)); // cant overflow on a nop
     wire [4:0] ovf_op = multdiv_rdy ? multdiv_inst[31:27] : dx_op;
     wire [4:0] ovf_alu_op =  multdiv_rdy ? multdiv_inst[6:2] : alu_op;
     wire ovf_r_inst = !ovf_op[4] && !ovf_op[3] && !ovf_op[2] && !ovf_op[1] && !ovf_op[0];
