@@ -23,19 +23,21 @@ module bypass(bypass_selectA, bypass_selectB, mw_bypass, dx_inst, xm_inst, mw_in
 
     wire xm_is_sw = !xm_op[4] && !xm_op[3] && xm_op[2] && xm_op[1] && xm_op[0];
     wire xm_is_branch = (!xm_op[4] & !xm_op[3] & !xm_op[2] & xm_op[1] & !xm_op[0]) ||
-        (!xm_op[4] & !xm_op[3] & xm_op[2] & xm_op[1] & !xm_op[0]);
+        (!xm_op[4] & !xm_op[3] & xm_op[2] & xm_op[1] & !xm_op[0]) ||
+        (!xm_op[4] && xm_op[3] && !xm_op[2] && !xm_op[1] && xm_op[0]);
 
     wire mw_is_sw = !mw_op[4] && !mw_op[3] && mw_op[2] && mw_op[1] && mw_op[0];
     wire mw_is_branch = (!mw_op[4] & !mw_op[3] & !mw_op[2] & mw_op[1] & !mw_op[0]) ||
-        (!mw_op[4] & !mw_op[3] & mw_op[2] & mw_op[1] & !mw_op[0]);
+        (!mw_op[4] & !mw_op[3] & mw_op[2] & mw_op[1] & !mw_op[0]) ||
+        (!mw_op[4] && mw_op[3] && !mw_op[2] && !mw_op[1] && mw_op[0]);
 
     wire [4:0] dx_r2 = dx_is_r_inst ? dx_rd : dx_rt;
 
     wire dx_rs_xm_rd_eq = (dx_rs == xm_rd) && (xm_rd != 5'b0);
     wire dx_rs_mw_rd_eq = (dx_rs == mw_rd) && (mw_rd != 5'b0);
 
-    wire bypassA0 = !xm_is_sw && dx_rs_xm_rd_eq ;
-    wire bypassA1 = !mw_is_sw && dx_rs_mw_rd_eq;
+    wire bypassA0 = !xm_is_sw && !xm_is_branch && dx_rs_xm_rd_eq;
+    wire bypassA1 = !mw_is_sw && !mw_is_branch && dx_rs_mw_rd_eq;
 
     tri_state2 sA0(.out(bypass_selectA), .in(2'd0), .en(bypassA0));
     tri_state2 sA1(.out(bypass_selectA), .in(2'd1), .en(bypassA1 && !bypassA0));
