@@ -14,7 +14,7 @@ module artix_wordle #(parameter CORDW=10) (  // coordinate width
     output      reg [3:0] vga_b          // 4-bit blue
     );
 
-    localparam FILES_PATH = "../../memfiles/";
+    localparam FILES_PATH = "C:/Users/rdl30/final-project-team-12/memfiles/";
 
 	wire clk_pix; // 25MHz clock
 

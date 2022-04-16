@@ -59,14 +59,14 @@ module regfile (
 
 	wire [31:0] read2;
 	wire en2;
-	and enable(en2, write_select[2], ctrl_writeEnable);
+	and enable2(en2, write_select[2], ctrl_writeEnable);
 	register32 register2(.d(data_writeReg), .clk(clock), .q(word2), .clr(ctrl_reset), .en(en2));
 	tri_state32 tri_a2(.out(data_readRegA), .in(word2), .en(readRegA_select[2]));
 	tri_state32 tri_b2(.out(data_readRegB), .in(word2), .en(readRegB_select[2]));
 
 	wire [31:0] read3;
 	wire en3;
-	and enable(en3, write_select[3], ctrl_writeEnable);
+	and enable3(en3, write_select[3], ctrl_writeEnable);
 	register32 register3(.d(data_writeReg), .clk(clock), .q(word3), .clr(ctrl_reset), .en(en3));
 	tri_state32 tri_a3(.out(data_readRegA), .in(word3), .en(readRegA_select[3]));
 	tri_state32 tri_b3(.out(data_readRegB), .in(word3), .en(readRegB_select[3]));

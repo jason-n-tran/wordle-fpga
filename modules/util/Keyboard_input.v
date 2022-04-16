@@ -16,7 +16,7 @@ wire[6:0] asciiAddress0;
 wire[6:0] asciiAddress1;
 reg a;
 
-localparam FILES_PATH = "C:/Users/jnt12/project_1/";
+localparam FILES_PATH = "C:/Users/rdl30/final-project-team-12/memfiles/";
 Ps2Interface ps2(.ps2_clk(ps2_clk), .ps2_data(ps2_data), .clk(clk), .rst(), .tx_data(), .write_data(), .rx_data(rx_data), .read_data(read_data), .busy(), .err());
 
 always @(posedge read_data) begin
@@ -77,5 +77,6 @@ asciiData1(
 
 assign ascii_val0 = asciiAddress0;
 assign ascii_val1 = asciiAddress1;
+assign letter_ready = a;
 
 endmodule

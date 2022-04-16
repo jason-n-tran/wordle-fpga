@@ -3,7 +3,7 @@ module read_words(
     input[11:0] randAddress,
     output[31:0] word
 );
-    localparam FILES_PATH = "D:/Documents/Duke/ECE350/final-project-team-12/";
+    localparam FILES_PATH = "C:/Users/rdl30/final-project-team-12/memfiles/";
     wire[31:0] string;
 
     RAM #(		

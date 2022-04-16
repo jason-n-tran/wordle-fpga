@@ -27,11 +27,11 @@
 module Wrapper (
 	input clock,
 	input reset,
-	output reg hSync,
-	output reg vSync,
-	output reg [3:0] vga_r,
-	output reg [3:0] vga_g,
-	output reg [3:0] vga_b,
+	output vga_hsync,
+	output vga_vsync,
+	output [3:0] vga_r,
+	output [3:0] vga_g,
+	output [3:0] vga_b,
 	input start_game,
 	inout ps2_clk,
 	inout ps2_data
@@ -45,7 +45,7 @@ module Wrapper (
 
 
 	// ADD YOUR MEMORY FILE HERE
-	localparam INSTR_FILE = "";
+	localparam INSTR_FILE = "C:/Users/rdl30/final-project-team-12/memfiles/main";
 	localparam WORDS_DEPTH = 32 * 12947;
 	
 	// Main Processing Unit
@@ -119,13 +119,13 @@ module Wrapper (
 	// end
 						
 	// Processor Memory (RAM)
-	RAM #(.MEMFILE("words.mem"), .READ_HEX(0), .DEPTH(WORDS_DEPTH), .ADDRESS_WIDTH(19))
+	RAM #(.MEMFILE("C:/Users/rdl30/final-project-team-12/memfiles/words.mem"), .READ_HEX(0), .DEPTH(WORDS_DEPTH), .ADDRESS_WIDTH(19))
 	ProcMem(.clk(clock), 
 		.wEn(mwe), 
 		.addr(memAddr[18:0]), 
 		.dataIn(memDataIn), 
 		.dataOut(memDataOut));
 
-	artix_wordle display(.clk(clock), .reset(reset), .word1, .word2, .word3, .word4, .word5, .word6, .vga_hsync(hSync), .vga_vsync(vSync), .vga_r, .vga_g, .vga_b);
-
+	artix_wordle display(.clk(clock), .reset(reset), .word1, .word2, .word3, .word4, .word5, .word6, .vga_hsync(vga_hsync), .vga_vsync(vga_vsync), .vga_r, .vga_g, .vga_b);
+    ila_0 ila_0(.clk(clock), .probe0(letter), .probe1(letter_ready));
 endmodule
