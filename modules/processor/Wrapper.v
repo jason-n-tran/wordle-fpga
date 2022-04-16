@@ -36,6 +36,7 @@ module Wrapper (clock, reset);
 
 	// ADD YOUR MEMORY FILE HERE
 	localparam INSTR_FILE = "";
+	localparam WORDS_DEPTH = 32 * 12947;
 	
 	// Main Processing Unit
 	processor CPU(.clock(clock), .reset(reset), 
@@ -66,9 +67,10 @@ module Wrapper (clock, reset);
 		.data_writeReg(rData), .data_readRegA(regA), .data_readRegB(regB));
 						
 	// Processor Memory (RAM)
-	RAM ProcMem(.clk(clock), 
+	RAM #(.MEMFILE("words.mem"), .READ_HEX(0), .DEPTH(WORDS_DEPTH), .ADDRESS_WIDTH(19))
+	ProcMem(.clk(clock), 
 		.wEn(mwe), 
-		.addr(memAddr[11:0]), 
+		.addr(memAddr[18:0]), 
 		.dataIn(memDataIn), 
 		.dataOut(memDataOut));
 
