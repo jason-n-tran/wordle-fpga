@@ -114,12 +114,12 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
     initial begin
         actual_freq = 0;
         words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
+        words_in[1] = {1'd1, 5'd2, 5'd15, 5'd1, 5'd18, 5'd4, 6'd0};
         words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
-        words_in[3] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        words_in[3] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
         words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
-        actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
+        words_in[5] = {1'd0, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
+        actual = {1'd1, 5'd2, 5'd15, 5'd1, 5'd18, 5'd4, 6'd0}; // word: board
     end  
     always @(posedge actual_rdy) begin
         for(i = 0; i < 5; i = i +1)begin
@@ -157,7 +157,7 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
 
     reg [3:0] paint_r, paint_g, paint_b;
 
-    wire draw_letter = letter_pix && words_in[row][31]; 
+    wire draw_letter = letter_pix && (char != 0); 
 
     always @* begin
         paint_r = (draw_letter || board_pix) ? 4'h0 : (square) ? square_color[11:8]: 4'hF;

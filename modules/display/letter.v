@@ -36,7 +36,7 @@ module letter  #(parameter CORDW=10, parameter FILES_PATH="") (
         .READ_HEX(0) ) 
     SpriteData(
         .clk(clk), 						 // Falling edge of the 100 MHz clk
-		.addr((65+char-33)*50*50 + (sx-spr_x) + (sy-spr_y)*50),					 // Image data address
+		.addr((65+char-34)*50*50 + (sx-spr_x) + (sy-spr_y)*50),					 // Image data address
         // .addr(img),					 // Image data address
 		.dataOut(imgData),				 // Color palette address
         .dataIn(),
