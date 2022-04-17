@@ -75,6 +75,9 @@ int main(int argc, char* argv[]) {
     top->eval();
     top->sim_rst = 0;
     top->clk_pix = 0;
+    top->actual_rdy = 0;
+    top->eval();
+    top->actual_rdy = 1;
     top->eval();
 
     // initialize frame rate
