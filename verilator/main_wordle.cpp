@@ -79,6 +79,7 @@ int main(int argc, char* argv[]) {
     top->eval();
     top->actual_rdy = 1;
     top->eval();
+    top->word5 = 0b10000100010000010101100001000000;
 
     // initialize frame rate
     uint64_t start_ticks = SDL_GetPerformanceCounter();
