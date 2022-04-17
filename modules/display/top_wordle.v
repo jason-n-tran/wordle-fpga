@@ -1,6 +1,7 @@
 module top_wordle #(parameter CORDW=10) (  // coordinate width
     input       clk_pix,             // pixel clock
     input       sim_rst,             // sim reset
+    input       actual_rdy,
     output      reg [CORDW-1:0] sdl_sx,  // horizontal SDL position
     output      reg [CORDW-1:0] sdl_sy,  // vertical SDL position
     output      reg sdl_de,              // data enable (low in blanking interval)
@@ -112,7 +113,6 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
 
     initial begin
         actual_freq = 0;
-
         words_in[0] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
         words_in[1] = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0};
         words_in[2] = {1'd1, 5'd19, 5'd14, 5'd17, 5'd2, 5'd7, 6'd0};
@@ -120,7 +120,8 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
         words_in[4] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
         words_in[5] = {1'd1, 5'd0, 5'd1, 5'd2, 5'd3, 5'd4, 6'd0};
         actual = {1'd1, 5'd1, 5'd14, 5'd0, 5'd17, 5'd3, 6'd0}; // word: board
-        
+    end  
+    always @(posedge actual_rdy) begin
         for(i = 0; i < 5; i = i +1)begin
             j = actual[30-5*i -: 5];
             actual_freq[2*j + 1 -: 1] = actual_freq[2*j + 1 -: 1] + 1;
@@ -137,7 +138,7 @@ module top_wordle #(parameter CORDW=10) (  // coordinate width
                 end 
             end
         end
-    end  
+    end
 
 
     reg square;
