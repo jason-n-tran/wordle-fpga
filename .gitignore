@@ -21,3 +21,7 @@ proc
 obj_dir
 
 *.vcd
+
+sim/build-linux
+sim/build
+wasm_gen/

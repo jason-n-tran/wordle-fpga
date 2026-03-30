@@ -22,12 +22,12 @@ module div(A, B, clk, count, quotient, error);
 
     register64 reg_div(.d(inp), .q(RQ), .clk(clk), .clr(1'b0), .en(1'b1));
     
-    wire add;
-    assign add = RQ[63];
+    wire do_add;
+    assign do_add = RQ[63];
     wire [31:0] sum, prev_sum, addend; // new R
-    assign addend = add ? posB : ~posB;
+    assign addend = do_add ? posB : ~posB;
 
-    add adder(.out(sum), .in0(RQ[63:32]), .in1(addend), .c0(!add));
+    add adder(.out(sum), .in0(RQ[63:32]), .in1(addend), .c0(!do_add));
     add prev_adder(.out(prev_sum), .in0(sum), .in1(posB), .c0(1'b0));
     wire signR = sum[31];
     assign RQ_next[0] = signR ? 1'b0 : 1'b1;
@@ -38,7 +38,7 @@ module div(A, B, clk, count, quotient, error);
     wire [31:0] abs_quotient, neg_quotient;
     assign abs_quotient = RQ_next[31:0];
     wire is_neg = negA ^ negB;
-    add final(.out(quotient), .in0(is_neg ? ~abs_quotient : abs_quotient), .in1(32'b0), .c0(is_neg));
+    add final_inst(.out(quotient), .in0(is_neg ? ~abs_quotient : abs_quotient), .in1(32'b0), .c0(is_neg));
     
     wire [31:0] remainder = RQ_next[63:32];
     assign error = ~|B[31:0]; 

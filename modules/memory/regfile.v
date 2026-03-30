@@ -24,10 +24,11 @@ module regfile (
 	wire [31:0] readRegB_select;
 	decoder_32 regB_decoder(.out(readRegB_select), .in(ctrl_readRegB));
 
-	// 32 registers
+	// R0: hardwired zero
 	tri_state32 tri_a0(.out(data_readRegA), .in(32'b0), .en(readRegA_select[0]));
 	tri_state32 tri_b0(.out(data_readRegB), .in(32'b0), .en(readRegB_select[0]));
 
+	// R1-R6: general-purpose working registers (mid, left, right, guess, search, search_res)
 	genvar i;
 	generate
 		for(i=1; i < 7; i = i+1) begin: gen_reg1
@@ -38,8 +39,48 @@ module regfile (
 			tri_state32 tri_a(.out(data_readRegA), .in(read), .en(readRegA_select[i]));
 			tri_state32 tri_b(.out(data_readRegB), .in(read), .en(readRegB_select[i]));
 		end
+	endgenerate
 
-		for(i=17; i < 32; i = i+1) begin: gen_reg2
+	// R7-R12: word1-word6 (game word outputs for display)
+	wire en7;
+	and enable7(en7, write_select[7], ctrl_writeEnable);
+	register32 register7(.d(data_writeReg), .clk(clock), .q(word1), .clr(ctrl_reset), .en(en7));
+	tri_state32 tri_a7(.out(data_readRegA), .in(word1), .en(readRegA_select[7]));
+	tri_state32 tri_b7(.out(data_readRegB), .in(word1), .en(readRegB_select[7]));
+
+	wire en8;
+	and enable8(en8, write_select[8], ctrl_writeEnable);
+	register32 register8(.d(data_writeReg), .clk(clock), .q(word2), .clr(ctrl_reset), .en(en8));
+	tri_state32 tri_a8(.out(data_readRegA), .in(word2), .en(readRegA_select[8]));
+	tri_state32 tri_b8(.out(data_readRegB), .in(word2), .en(readRegB_select[8]));
+
+	wire en9;
+	and enable9(en9, write_select[9], ctrl_writeEnable);
+	register32 register9(.d(data_writeReg), .clk(clock), .q(word3), .clr(ctrl_reset), .en(en9));
+	tri_state32 tri_a9(.out(data_readRegA), .in(word3), .en(readRegA_select[9]));
+	tri_state32 tri_b9(.out(data_readRegB), .in(word3), .en(readRegB_select[9]));
+
+	wire en10;
+	and enable10(en10, write_select[10], ctrl_writeEnable);
+	register32 register10(.d(data_writeReg), .clk(clock), .q(word4), .clr(ctrl_reset), .en(en10));
+	tri_state32 tri_a10(.out(data_readRegA), .in(word4), .en(readRegA_select[10]));
+	tri_state32 tri_b10(.out(data_readRegB), .in(word4), .en(readRegB_select[10]));
+
+	wire en11;
+	and enable11(en11, write_select[11], ctrl_writeEnable);
+	register32 register11(.d(data_writeReg), .clk(clock), .q(word5), .clr(ctrl_reset), .en(en11));
+	tri_state32 tri_a11(.out(data_readRegA), .in(word5), .en(readRegA_select[11]));
+	tri_state32 tri_b11(.out(data_readRegB), .in(word5), .en(readRegB_select[11]));
+
+	wire en12;
+	and enable12(en12, write_select[12], ctrl_writeEnable);
+	register32 register12(.d(data_writeReg), .clk(clock), .q(word6), .clr(ctrl_reset), .en(en12));
+	tri_state32 tri_a12(.out(data_readRegA), .in(word6), .en(readRegA_select[12]));
+	tri_state32 tri_b12(.out(data_readRegB), .in(word6), .en(readRegB_select[12]));
+
+	// R13-R14: general-purpose (letter_count, guess_count)
+	generate
+		for(i=13; i < 15; i = i+1) begin: gen_reg_mid
 			wire [31:0] read;
 			wire en;
 			and enable(en, write_select[i], ctrl_writeEnable);
@@ -49,59 +90,33 @@ module regfile (
 		end
 	endgenerate
 
-
-	wire [31:0] read1;
-	wire en1;
-	and enable(en1, write_select[1], ctrl_writeEnable);
-	register32 register1(.d(data_writeReg), .clk(clock), .q(word1), .clr(ctrl_reset), .en(en1));
-	tri_state32 tri_a1(.out(data_readRegA), .in(word1), .en(readRegA_select[1]));
-	tri_state32 tri_b1(.out(data_readRegB), .in(word1), .en(readRegB_select[1]));
-
-	wire [31:0] read2;
-	wire en2;
-	and enable2(en2, write_select[2], ctrl_writeEnable);
-	register32 register2(.d(data_writeReg), .clk(clock), .q(word2), .clr(ctrl_reset), .en(en2));
-	tri_state32 tri_a2(.out(data_readRegA), .in(word2), .en(readRegA_select[2]));
-	tri_state32 tri_b2(.out(data_readRegB), .in(word2), .en(readRegB_select[2]));
-
-	wire [31:0] read3;
-	wire en3;
-	and enable3(en3, write_select[3], ctrl_writeEnable);
-	register32 register3(.d(data_writeReg), .clk(clock), .q(word3), .clr(ctrl_reset), .en(en3));
-	tri_state32 tri_a3(.out(data_readRegA), .in(word3), .en(readRegA_select[3]));
-	tri_state32 tri_b3(.out(data_readRegB), .in(word3), .en(readRegB_select[3]));
-
-	wire [31:0] read4;
-	wire en4;
-	and enable4(en4, write_select[4], ctrl_writeEnable);
-	register32 register4(.d(data_writeReg), .clk(clock), .q(word4), .clr(ctrl_reset), .en(en4));
-	tri_state32 tri_a4(.out(data_readRegA), .in(word4), .en(readRegA_select[4]));
-	tri_state32 tri_b4(.out(data_readRegB), .in(word4), .en(readRegB_select[4]));
-
-	wire [31:0] read5;
-	wire en5;
-	and enable5(en5, write_select[5], ctrl_writeEnable);
-	register32 register5(.d(data_writeReg), .clk(clock), .q(word5), .clr(ctrl_reset), .en(en5));
-	tri_state32 tri_a5(.out(data_readRegA), .in(word5), .en(readRegA_select[5]));
-	tri_state32 tri_b5(.out(data_readRegB), .in(word5), .en(readRegB_select[5]));
-
-	wire [31:0] read6;
-	wire en6;
-	and enable6(en6, write_select[6], ctrl_writeEnable);
-	register32 register6(.d(data_writeReg), .clk(clock), .q(word6), .clr(ctrl_reset), .en(en6));
-	tri_state32 tri_a6(.out(data_readRegA), .in(word6), .en(readRegA_select[6]));
-	tri_state32 tri_b6(.out(data_readRegB), .in(word6), .en(readRegB_select[6]));
-
-	// letter
+	// R15: letter — writable by external keyboard (letter_en) OR by processor
+	// Processor write allows the assembly to clear R15 after reading a letter.
 	wire [31:0] read15;
-	register32 register15(.d(letter), .clk(clock), .q(read15), .clr(ctrl_reset), .en(letter_en));
+	wire en15_proc;
+	and enable15_proc(en15_proc, write_select[15], ctrl_writeEnable);
+	wire        en15 = en15_proc | letter_en;
+	wire [31:0] d15  = letter_en ? letter : data_writeReg;
+	register32 register15(.d(d15), .clk(clock), .q(read15), .clr(ctrl_reset), .en(en15));
 	tri_state32 tri_a15(.out(data_readRegA), .in(read15), .en(readRegA_select[15]));
 	tri_state32 tri_b15(.out(data_readRegB), .in(read15), .en(readRegB_select[15]));
-	// actual
+
+	// R16: actual (target word, written by external actual_en signal)
 	wire [31:0] read16;
 	register32 register16(.d(actual), .clk(clock), .q(read16), .clr(ctrl_reset), .en(actual_en));
 	tri_state32 tri_a16(.out(data_readRegA), .in(read16), .en(readRegA_select[16]));
 	tri_state32 tri_b16(.out(data_readRegB), .in(read16), .en(readRegB_select[16]));
 
+	// R17-R31: general-purpose
+	generate
+		for(i=17; i < 32; i = i+1) begin: gen_reg2
+			wire [31:0] read;
+			wire en;
+			and enable(en, write_select[i], ctrl_writeEnable);
+			register32 register(.d(data_writeReg), .clk(clock), .q(read), .clr(ctrl_reset), .en(en));
+			tri_state32 tri_a(.out(data_readRegA), .in(read), .en(readRegA_select[i]));
+			tri_state32 tri_b(.out(data_readRegB), .in(read), .en(readRegB_select[i]));
+		end
+	endgenerate
 
 endmodule

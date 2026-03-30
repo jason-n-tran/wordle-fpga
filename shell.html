@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wordle FPGA | Premium Simulation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=JetBrains+Mono&display=swap');
+
+        :root {
+            --bg: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: left;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5), 0 0 20px rgba(56, 189, 248, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        canvas#canvas {
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .panel {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .controls-info h2 {
+            font-size: 1.2rem;
+            margin-top: 0;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .key-hint {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .key {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .log-panel {
+            grid-column: 1 / -1;
+            height: 200px;
+            margin-top: 2rem;
+        }
+
+        #output {
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: #10b981;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            resize: none;
+            padding: 1rem;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .modal {
+            background: var(--surface);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal h2 {
+            font-size: 3rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .modal.win h2 { color: #10b981; }
+        .modal.loss h2 { color: #ef4444; }
+
+        .revealed-word {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            letter-spacing: 0.3em;
+            margin: 1.5rem 0;
+            color: var(--text);
+        }
+
+        .restart-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            background: #7dd3fc;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <div class="status-badge"><div class="pulse"></div> LIVE Hardware Simulation</div>
+            <h1>Wordle FPGA Processor</h1>
+            <div class="subtitle">Verilog SoC Running in WebAssembly</div>
+        </header>
+
+        <div class="canvas-container">
+            <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+        </div>
+
+        <div class="panel controls-info">
+            <h2>Instruction Manual</h2>
+            <div class="key-hint"><span>Type Guess</span> <span class="key">A-Z</span></div>
+            <div class="key-hint"><span>Delete Letter</span> <span class="key">Backspace</span></div>
+            <div class="key-hint"><span>Submit Word</span> <span class="key">Enter</span></div>
+            <div class="key-hint"><span>Pick New Word / Reset</span> <span class="key">Space</span></div>
+            <div style="margin-top: auto; font-size: 0.85rem; color: var(--muted); line-height: 1.5;">
+                Note: This is an authentic gate-level simulation of an Artix-7 FPGA processor. Framerate reflects the actual cycle-by-cycle logic execution.
+            </div>
+        </div>
+
+        <div class="panel log-panel">
+            <textarea id="output" readonly placeholder="Connecting to FPGA Console..."></textarea>
+        </div>
+    </div>
+
+    <div id="overlay">
+        <div id="modal" class="modal">
+            <h2 id="modal-title">SUCCESS</h2>
+            <p id="modal-msg" style="color: var(--muted)">You decoded the FPGA logic!</p>
+            <div id="word-display" class="revealed-word"></div>
+            <button class="restart-btn" onclick="hideResult()">CONTINUE (SPACE)</button>
+        </div>
+    </div>
+
+    <script type='text/javascript'>
+      var Module = {
+        preRun: [],
+        postRun: [],
+        print: (function() {
+          var element = document.getElementById('output');
+          if (element) element.value = ''; // clear browser cache
+          return function(text) {
+            if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+            
+            // --- Custom STATUS handling ---
+            if (text.startsWith("STATUS:WIN")) {
+                showResult(true);
+            } else if (text.startsWith("STATUS:LOSS:")) {
+                let hex = text.split(":")[2];
+                showResult(false, hex);
+            } else if (text.startsWith("STATUS:START")) {
+                hideResult();
+            }
+
+            console.log(text);
+            if (element) {
+              element.value += text + "\n";
+              element.scrollTop = element.scrollHeight; // focus on bottom
+            }
+          };
+        })(),
+        canvas: (function() {
+          var canvas = document.getElementById('canvas');
+          canvas.addEventListener("webglcontextlost", function(e) { alert('WebGL context lost. You will need to reload the page.'); e.preventDefault(); }, false);
+          return canvas;
+        })(),
+        setStatus: function(text) { console.log("Status: " + text); },
+        totalDependencies: 0,
+        monitorRunDependencies: function(left) {
+          this.totalDependencies = Math.max(this.totalDependencies, left);
+          Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
+        }
+      };
+
+      function decodeWord(hex) {
+          let wordVal = parseInt(hex, 16);
+          let chars = "";
+          for (let i=0; i<5; i++) {
+              let shift = 26 - (i * 5);
+              let code = (wordVal >> shift) & 0x1F;
+              chars += String.fromCharCode(64 + code);
+          }
+          return chars;
+      }
+
+      function showResult(win, hex) {
+          let overlay = document.getElementById('overlay');
+          let modal = document.getElementById('modal');
+          let title = document.getElementById('modal-title');
+          let msg = document.getElementById('modal-msg');
+          let wordDisp = document.getElementById('word-display');
+          
+          overlay.style.display = 'flex';
+          modal.className = "modal " + (win ? "win" : "loss");
+          title.innerText = win ? "PERFECT" : "FAILED";
+          msg.innerText = win ? "You solved it!" : "The correct word was:";
+          wordDisp.innerText = win ? "" : (hex ? decodeWord(hex) : "");
+      }
+
+      function hideResult() {
+          document.getElementById('overlay').style.display = 'none';
+      }
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

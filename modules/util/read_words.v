@@ -1,17 +1,15 @@
-module read_words(
+module read_words #(parameter FILES_PATH = "../memfiles/") (
     input clk,
     input[11:0] randAddress,
     output[31:0] word
 );
-    localparam FILES_PATH = "C:/Users/rdl30/final-project-team-12/memfiles/";
-    wire[31:0] string;
 
     RAM #(		
 		.DEPTH(2315), 				    
 		.DATA_WIDTH(32),     
 		.ADDRESS_WIDTH(12),    
     .READ_HEX(0),
-		.MEMFILE({FILES_PATH, "words.mem"})) // Memory initialization
+		.MEMFILE({FILES_PATH, "wordle_answers.mem"})) // Memory initialization
     WordleAnswersData(
         .clk(clk), 						 // Falling edge of the 100 MHz clk
 		.addr(randAddress),					 // Image data address

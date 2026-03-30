@@ -32,15 +32,10 @@ module processor(
     wren,                           // O: Write enable for dmem
     q_dmem,                         // I: The data from dmem
 
-    // Regfile
-    ctrl_writeEnable,               // O: Write enable for RegFile
-    ctrl_writeReg,                  // O: Register to write to in RegFile
-    ctrl_readRegA,                  // O: Register to read from port A of RegFile
-    ctrl_readRegB,                  // O: Register to read from port B of RegFile
-    data_writeReg,                  // O: Data to write to for RegFile
-    data_readRegA,                  // I: Data from port A of RegFile
-    data_readRegB                   // I: Data from port B of RegFile
-	 
+    // Wordle I/Os (moved inside)
+    letter, letter_en,
+    actual, actual_en,
+    word1, word2, word3, word4, word5, word6
 	);
 
 	// Control signals
@@ -55,11 +50,27 @@ module processor(
 	output wren;
 	input [31:0] q_dmem;
 
-	// Regfile
-	output ctrl_writeEnable;
-	output [4:0] ctrl_writeReg, ctrl_readRegA, ctrl_readRegB;
-	output [31:0] data_writeReg;
-	input [31:0] data_readRegA, data_readRegB;
+	// Regfile (internal now)
+	wire ctrl_writeEnable;
+	wire [4:0] ctrl_writeReg, ctrl_readRegA, ctrl_readRegB;
+	wire [31:0] data_writeReg;
+	wire [31:0] data_readRegA, data_readRegB;
+
+    input [31:0] letter, actual;
+    input        letter_en, actual_en;
+    output [31:0] word1, word2, word3, word4, word5, word6;
+
+
+    // Regfile Instantiation
+    regfile RegisterFile (
+        .clock(clock), .ctrl_reset(reset),
+        .ctrl_writeEnable(ctrl_writeEnable), .ctrl_writeReg(ctrl_writeReg),
+        .ctrl_readRegA(ctrl_readRegA), .ctrl_readRegB(ctrl_readRegB),
+        .data_writeReg(data_writeReg), .data_readRegA(data_readRegA), .data_readRegB(data_readRegB),
+        .letter(letter), .letter_en(letter_en),
+        .actual(actual), .actual_en(actual_en),
+        .word1(word1), .word2(word2), .word3(word3), .word4(word4), .word5(word5), .word6(word6)
+    );
 
     // stall logic
     wire is_stall;
@@ -132,7 +143,10 @@ module processor(
     assign pc_jump_reg = alu_B_in;
     add pc_branch_add(.out(pc_branch),.in0(dx_pc),.in1(sign_ext_imm), .c0(1'b0));
     
-    assign dx_branch_taken = (dx_is_bne && alu_ne) || (dx_is_blt && alu_ne ? !alu_lt : 1'b0) || (dx_is_beq && !alu_ne);
+    // NOTE: For non-R instructions, A=rs=inst[21:17], B=rd=inst[26:22].
+    // blt encodes: blt $rd_arg, $rs_arg → ALU computes A(rs)-B(rd).
+    // alu_lt=1 means rs_arg < rd_arg. Branch when rd_arg < rs_arg → !alu_lt && alu_ne.
+    assign dx_branch_taken = (dx_is_bne && alu_ne) || (dx_is_blt && !alu_lt && alu_ne) || (dx_is_beq && !alu_ne);
 
     tri_state32 tri_pc_j(pc_next, pc_jump, dx_is_jump);
     tri_state32 tri_pc_jr(pc_next, pc_jump_reg, dx_is_jr);
